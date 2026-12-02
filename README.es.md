@@ -29,6 +29,10 @@ GitHub Actions tiene programada la generación de la suscripción pública **cad
 
 En el modo de reglas, las conexiones a destinos privados y a dominios chinos incluidos en las listas son directas. Los dominios incluidos que estén fuera de China usan el servidor seleccionado. Para los demás destinos se comprueba la IP. Las IP chinas usan conexión directa y el resto usa el servidor. Las cinco entradas `RULE-SET` hacen referencia a listas descargables de MetaCubeX. Mihomo comprueba sus actualizaciones cada 24 horas. [Datos de las reglas](https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo)
 
+`VPNGate-Test` selecciona inicialmente el primer servidor. Si eliges uno a mano, se mantiene hasta que lo cambies. Para automatizar la selección, elige `VPNGate-Auto` dentro de `VPNGate-Test`. Compara la latencia cada 15 minutos con una tolerancia de 100 ms para cambiar de servidor. `VPNGate-Fallback` comprueba la disponibilidad cada 5 minutos y usa el primer servidor de la lista que responde. Estos grupos realizan comprobaciones periódicas mientras están en uso. Al cambiar de servidor puede cambiar el país de salida.
+
+Para comprobar la IP de salida en un navegador que respeta el proxy del sistema, activa **System Proxy** y el modo **Rule**. Las solicitudes a `whatismyip.com`, `whatismyipaddress.com`, `ipify.org`, `ipinfo.io` y sus subdominios pasan por `VPNGate-Test` con prioridad sobre las reglas para China. En modo **Global**, selecciona explícitamente `VPNGate-Test` en el grupo independiente `GLOBAL` para utilizar el mismo servidor.
+
 En la web puedes filtrar por región y buscar por nombre de host o IP. Descarga el `.ovpn` original de un servidor o selecciona varios para exportar una lista `proxies:` de Mihomo e incorporarla a una configuración existente. La URL de suscripción incluye el grupo de selección y las reglas. Los perfiles con opciones incompatibles se pueden consultar en la web y se omiten al convertir.
 
 ## Ejecutar el servicio en tu dispositivo

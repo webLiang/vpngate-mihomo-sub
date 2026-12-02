@@ -29,6 +29,10 @@ GitHub Actions 计划**每两小时**重新生成公开订阅。构建失败时�
 
 规则模式下，局域网地址和已收录的中国域名直连，已收录的境外域名走所选节点。其余目标按 IP 判断，中国 IP 直连，其余走节点。Clash 的五条 `RULE-SET` 各引用一个可下载的 MetaCubeX 规则集，Mihomo 每 24 小时检查一次更新。 [分流规则数据](https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo)
 
+`VPNGate-Test` 初次使用时默认选中第一个节点。手选后会一直使用该节点，直到你更换。要自动选节点，可在 `VPNGate-Test` 中选择 `VPNGate-Auto`，每 15 分钟测一次延迟，切换容差为 100 毫秒。选择 `VPNGate-Fallback` 则每 5 分钟检测一次，按列表顺序使用第一个有响应的节点。这两个组在使用时才定期检测，切换节点后出口国家或地区可能变化。
+
+用遵循系统代理设置的浏览器查出口 IP 时，打开**系统代理**并使用**规则**模式。`whatismyip.com`、`whatismyipaddress.com`、`ipify.org`、`ipinfo.io` 及其子域名会走 `VPNGate-Test`，这条规则优先于国内分流规则。如果使用**全局**模式，请在单独的 `GLOBAL` 组中选中 `VPNGate-Test`，让它跟随同一节点选择。
+
 网页支持按地区筛选、按主机名或 IP 搜索。可以下载原始 `.ovpn` 文件，或勾选节点导出 Mihomo `proxies:` 列表，合并到已有配置。顶部订阅地址提供带策略组和分流规则的完整配置。包含不兼容选项的原始配置仍可浏览，转换时会跳过。
 
 ## 在本机运行

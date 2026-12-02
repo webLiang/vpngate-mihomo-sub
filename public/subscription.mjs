@@ -158,8 +158,20 @@ export function buildSubscription(servers, { rulesBaseURL } = {}) {
   const { proxies, warnings } = collectProxies(servers);
   if (!proxies.size) throw new Error('No VPN Gate servers can be converted to Mihomo');
   const lines = ['mode: rule', ...renderProxies(proxies)];
-  lines.push('proxy-groups:', '  - name: VPNGate-Test', '    type: select', '    proxies:');
-  for (const name of proxies.keys()) lines.push(`      - ${JSON.stringify(name)}`);
+  const nodeChoices = Array.from(proxies.keys(), name => '      - ' + JSON.stringify(name));
+  const healthCheck = [
+    '    url: https://www.gstatic.com/generate_204', '    expected-status: "204"',
+    '    timeout: 8000', '    lazy: true',
+  ];
+  lines.push(
+    'proxy-groups:',
+    '  - name: VPNGate-Test', '    type: select', '    proxies:',
+    ...nodeChoices, '      - "VPNGate-Auto"', '      - "VPNGate-Fallback"',
+    '  - name: VPNGate-Auto', '    type: url-test', '    interval: 900', '    tolerance: 100',
+    ...healthCheck, '    proxies:', ...nodeChoices,
+    '  - name: VPNGate-Fallback', '    type: fallback', '    interval: 300',
+    ...healthCheck, '    proxies:', ...nodeChoices,
+  );
   lines.push('rule-providers:');
   for (const [name, source, behavior] of ruleSources) {
     const url = rulesBaseURL
@@ -173,6 +185,10 @@ export function buildSubscription(servers, { rulesBaseURL } = {}) {
   }
   lines.push(
     'rules:', '  - RULE-SET,private-domain,DIRECT', '  - RULE-SET,private-ip,DIRECT,no-resolve',
+    '  - DOMAIN-SUFFIX,whatismyip.com,VPNGate-Test',
+    '  - DOMAIN-SUFFIX,whatismyipaddress.com,VPNGate-Test',
+    '  - DOMAIN-SUFFIX,ipify.org,VPNGate-Test',
+    '  - DOMAIN-SUFFIX,ipinfo.io,VPNGate-Test',
     '  - RULE-SET,cn-domain,DIRECT', '  - RULE-SET,non-cn-domain,VPNGate-Test',
     '  - RULE-SET,cn-ip,DIRECT', '  - MATCH,VPNGate-Test', '',
   );

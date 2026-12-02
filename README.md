@@ -29,6 +29,10 @@ GitHub Actions is scheduled to rebuild the public subscription every **two hours
 
 In Rule mode, private destinations and listed Chinese domains go directly. Listed domains outside China use the selected relay. For remaining destinations, Chinese IP ranges go directly and the rest use the relay. The five `RULE-SET` entries refer to downloadable MetaCubeX rule sets, which Mihomo checks every 24 hours. [Rule data](https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo)
 
+`VPNGate-Test` starts with the first relay. A manually selected relay stays selected until you change it. For automatic selection, choose `VPNGate-Auto` inside `VPNGate-Test` to compare latency every 15 minutes with a 100 ms switching tolerance. Choose `VPNGate-Fallback` to check availability every 5 minutes and use the first responding relay in list order. These groups run periodic checks while in use. A switch can change your exit country.
+
+To check your exit IP in a browser that uses the system proxy, enable **System Proxy** and use **Rule** mode. Requests to `whatismyip.com`, `whatismyipaddress.com`, `ipify.org` and `ipinfo.io`, including their subdomains, use `VPNGate-Test` before the China rules are considered. In **Global** mode, explicitly select `VPNGate-Test` in the separate `GLOBAL` group to follow the same relay choice.
+
 On the website, filter by region or search by host or IP. You can download an original `.ovpn` file or select relays to export a Mihomo `proxies:` list for an existing configuration. The subscription URL includes both the selection group and routing rules. Profiles with unsupported options may appear on the website but are skipped during conversion.
 
 ## Run on your own device

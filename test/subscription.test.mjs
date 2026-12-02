@@ -16,6 +16,18 @@ function row({ ip = '192.0.2.10', country = 'JP', extra = '', proto = 'tcp-clien
   return { ip, countryShort: country, configDataBase64: Buffer.from(raw).toString('base64') };
 }
 
+function proxyGroups(yaml) {
+  const groups = {};
+  const section = yaml.split('\nproxy-groups:\n')[1].split('\nrule-providers:')[0];
+  for (const block of section.split(/^  - name: /m).slice(1)) {
+    const [name, ...lines] = block.trimEnd().split('\n');
+    const properties = lines.slice(0, lines.indexOf('    proxies:')).map(line => line.trim());
+    const members = lines.slice(lines.indexOf('    proxies:') + 1).map(line => JSON.parse(line.slice(8)));
+    groups[name] = { properties, members };
+  }
+  return groups;
+}
+
 test('page exports and subscription use the same nodes, labels and UDP capability', () => {
   const jp = row();
   const kr = row({ ip: '192.0.2.11', country: 'KR', proto: 'udp' });
@@ -30,12 +42,25 @@ test('page exports and subscription use the same nodes, labels and UDP capabilit
   assert.ok(full.yaml.includes(list.yaml));
 
   const names = ['🇯🇵 Japan · 192.0.2.10', '🇰🇷 South Korea · 192.0.2.11'];
-  const groupMembers = [...full.yaml.matchAll(/^      - (".*")$/gm)].map(match => JSON.parse(match[1]));
+  const groups = proxyGroups(full.yaml);
   const proxies = [...list.yaml.matchAll(/^  - name: (".*")$/gm)].map(match => JSON.parse(match[1]));
-  assert.deepEqual(groupMembers, names);
+  assert.deepEqual(groups['VPNGate-Test'].members, [...names, 'VPNGate-Auto', 'VPNGate-Fallback']);
+  assert.deepEqual(groups['VPNGate-Auto'].members, names);
+  assert.deepEqual(groups['VPNGate-Fallback'].members, names);
   assert.deepEqual(proxies, names);
   assert.match(list.yaml, /proto: "tcp"\n    udp: true/);
   assert.match(list.yaml, /proto: "udp"\n    udp: true/);
+});
+
+test('one relay remains the default and automatic groups probe only relay members', () => {
+  const { yaml } = buildSubscription([row()]);
+  const relay = '🇯🇵 Japan · 192.0.2.10';
+  const probe = ['url: https://www.gstatic.com/generate_204', 'expected-status: "204"', 'timeout: 8000', 'lazy: true'];
+  assert.deepEqual(proxyGroups(yaml), {
+    'VPNGate-Test': { properties: ['type: select'], members: [relay, 'VPNGate-Auto', 'VPNGate-Fallback'] },
+    'VPNGate-Auto': { properties: ['type: url-test', 'interval: 900', 'tolerance: 100', ...probe], members: [relay] },
+    'VPNGate-Fallback': { properties: ['type: fallback', 'interval: 300', ...probe], members: [relay] },
+  });
 });
 
 test('static subscriptions resolve all rule sets on the hosting domain and subpath', () => {
@@ -54,6 +79,8 @@ test('subscription ships five providers, refresh interval and ordered rule targe
   assert.equal(yaml.match(/format: mrs/g).length, 5);
   assert.deepEqual(yaml.split('\nrules:\n')[1].trim().split(/\n/).map(line => line.trim()), [
     '- RULE-SET,private-domain,DIRECT', '- RULE-SET,private-ip,DIRECT,no-resolve',
+    '- DOMAIN-SUFFIX,whatismyip.com,VPNGate-Test', '- DOMAIN-SUFFIX,whatismyipaddress.com,VPNGate-Test',
+    '- DOMAIN-SUFFIX,ipify.org,VPNGate-Test', '- DOMAIN-SUFFIX,ipinfo.io,VPNGate-Test',
     '- RULE-SET,cn-domain,DIRECT', '- RULE-SET,non-cn-domain,VPNGate-Test',
     '- RULE-SET,cn-ip,DIRECT', '- MATCH,VPNGate-Test',
   ]);
