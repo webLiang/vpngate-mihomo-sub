@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>VPN Gate · Server browser</title>
+  <link rel="canonical" href="https://webliang.github.io/vpngate-mihomo-sub/">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap header-content">
+      <h1><span class="mark" aria-hidden="true"></span>VPN Gate <span data-i18n="browser">Server browser</span></h1>
+      <nav class="site-links">
+        <a id="readmeLink" href="https://github.com/webLiang/vpngate-mihomo-sub#readme" data-i18n="readme">Readme</a>
+        <a href="https://github.com/webLiang/vpngate-mihomo-sub">GitHub</a>
+        <a href="https://www.vpngate.net/en/">VPN Gate ↗</a>
+        <select id="language" aria-label="Language" data-label="language">
+          <option value="en" lang="en">English</option><option value="zh-CN" lang="zh-CN">简体中文</option>
+          <option value="es" lang="es">Español</option><option value="hi" lang="hi">हिन्दी</option>
+          <option value="ar" lang="ar" dir="rtl">العربية</option>
+        </select>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="subscription" aria-labelledby="subscription-heading">
+      <div>
+        <h2 id="subscription-heading" data-i18n="subscription">Mihomo subscription</h2>
+        <p data-i18n="intro">Import this URL in Clash Verge Rev to receive updated servers and routing rules.</p>
+      </div>
+      <div class="address">
+        <a id="subscriptionLink" href="./subscription.yaml" dir="ltr">subscription.yaml</a>
+        <button class="primary" id="copySubscriptionBtn" data-i18n="copyURL">Copy URL</button>
+      </div>
+      <details class="guide">
+        <summary data-i18n="guide">How to use this subscription</summary>
+        <ol>
+          <li><a href="https://github.com/clash-verge-rev/clash-verge-rev/releases/latest" data-i18n="install">Download and install Clash Verge Rev.</a></li>
+          <li data-i18n="importStep">Copy the URL above. In Profiles, paste it into the subscription URL field, then select Import.</li>
+          <li data-i18n="activate">Activate the profile, switch to Rule mode and choose a server in Proxies → VPNGate-Test.</li>
+        </ol>
+        <a id="guideLink" href="./docs/images/en-guide.png">
+          <img id="guideImage" loading="lazy" alt="Illustrated subscription setup guide">
+        </a>
+      </details>
+    </section>
+    <section aria-labelledby="nodes-heading">
+      <div class="section-head">
+        <h2 id="nodes-heading"><span data-i18n="nodes">Public servers</span> <span id="countBadge"></span></h2>
+        <div class="refresh">
+          <span id="statusText" role="status"></span>
+          <button id="refreshBtn" data-i18n="refresh">Refresh list</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input type="search" id="searchInput" data-label="search" placeholder="Search by host, IP, country or operator">
+        <select id="countrySelect" data-label="countryFilter"><option value="" data-i18n="allCountries">All countries and regions</option></select>
+        <select id="sortSelect" data-label="sort">
+          <option value="score" data-i18n="highestScore">Highest score first</option>
+          <option value="ping" data-i18n="lowestLatency">Lowest latency first</option>
+          <option value="speed" data-i18n="fastest">Highest speed first</option>
+          <option value="numSessions" data-i18n="mostSessions">Most sessions first</option>
+          <option value="uptime" data-i18n="longestUptime">Longest uptime first</option>
+        </select>
+        <button id="bulkExportBtn" disabled data-i18n="export">Export Mihomo YAML</button>
+      </div>
+      <p id="banner" class="warning" role="alert" hidden></p>
+      <div class="table-frame">
+        <table data-label="nodes">
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="selectAllCheckbox" data-label="selectAll" disabled></th>
+              <th data-i18n="country">Country / region</th><th data-i18n="host">Host / IP</th><th class="score" data-i18n="score">Score</th>
+              <th class="ping" data-i18n="ping">Latency</th><th class="speed" data-i18n="speed">Speed</th><th class="sessions" data-i18n="sessions">Sessions</th><th data-i18n="config">Config</th>
+            </tr>
+          </thead>
+          <tbody id="list"></tbody>
+        </table>
+        <p id="emptyState" role="status">Loading servers…</p>
+      </div>
+    </section>
+  </main>
+  <dialog id="configDialog" aria-labelledby="configTitle">
+    <header class="dialog-header">
+      <div><h2 id="configTitle" data-i18n="config">Config</h2><p id="configSub" dir="auto"></p></div>
+      <button id="closeDialog" data-i18n="close">Close</button>
+    </header>
+    <div class="dialog-body">
+      <details id="nodeDetails"><summary data-i18n="details">Server details</summary><dl id="detailsList"></dl></details>
+      <div id="formats" class="formats" role="group" data-label="format">
+        <button id="showOvpn" aria-pressed="true">OpenVPN</button>
+        <button id="showYaml" aria-pressed="false">Mihomo YAML</button>
+      </div>
+      <ul id="warnings" class="warning" hidden></ul>
+      <textarea id="configText" data-label="preview" dir="ltr" readonly spellcheck="false"></textarea>
+      <div class="dialog-actions">
+        <span id="dialogStatus" role="status"></span>
+        <button id="copyConfig" data-i18n="copyConfig">Copy config</button>
+        <button class="primary" id="downloadConfig">Download</button>
+      </div>
+    </div>
+  </dialog>
+  <p id="toast" role="status" hidden></p>
+</body>
+</html>

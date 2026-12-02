@@ -1,0 +1,13 @@
+.DS_Store
+.wrangler/
+node_modules/
+dist/
+.env
+.env.*
+.dev.vars*
+*.log
+*.ovpn
+servers.json
+subscription.yaml
+VPNGate-Test.yaml
+vpngate-*.yaml
