@@ -41,6 +41,50 @@ const messages = {
     copiedConfig: '配置已复制', copiedURL: '订阅地址已复制', manual: '已选中文本，请手动复制。', decodeError: '无法解码 OpenVPN 配置。',
     skipped: '此配置无法转换为 Mihomo 节点。',
   },
+  ja: {
+    browser: 'サーバー一覧', readme: '利用ガイド', language: '言語', subscription: 'Mihomo サブスクリプション',
+    intro: 'この URL を Clash Verge Rev にインポートすると、サーバー一覧とルーティングルールを更新できます。', copyURL: 'URL をコピー',
+    guide: 'サブスクリプションの使い方', install: 'Clash Verge Rev をダウンロードしてインストールします。',
+    importStep: '上の URL をコピーし、「プロファイル（Profiles）」のサブスクリプション URL 欄に貼り付けて「インポート（Import）」を選びます。',
+    activate: 'プロファイルを有効にし、ルールモード（Rule）に切り替えます。「プロキシ（Proxies）」で VPNGate-Test グループからサーバーを選びます。',
+    diagram: 'サブスクリプションの設定手順を示す図', nodes: '公開サーバー', refresh: '一覧を更新',
+    search: 'サーバーを検索', placeholder: 'ホスト名、IP、国、運営者で検索', countryFilter: '国・地域で絞り込み',
+    allCountries: 'すべての国・地域', sort: 'サーバーの並べ替え', highestScore: 'スコアが高い順', lowestLatency: '遅延が小さい順',
+    fastest: '速度が速い順', mostSessions: 'セッション数が多い順', longestUptime: '稼働時間が長い順', export: 'Mihomo YAML をエクスポート',
+    selectAll: '絞り込み結果のサーバーをすべて選択', country: '国・地域', host: 'ホスト / IP', score: 'スコア', ping: '遅延', speed: '速度',
+    sessions: 'セッション数', config: '設定', close: '閉じる', details: 'サーバーの詳細', format: 'エクスポート形式',
+    preview: '設定のプレビュー', edit: 'Mihomo YAML を編集', copyConfig: '設定をコピー', download: '{ext} をダウンロード',
+    view: '表示', selectServer: '{ip} を選択', viewServer: '{ip} の設定を表示', unknown: '不明', loading: 'サーバー一覧を読み込み中…',
+    noMatch: '一致するサーバーがありません。検索語や絞り込み条件を変更してください。', none: '利用可能なサーバーがありません。',
+    updated: '最終更新 {time}', loadError: 'サーバー一覧を読み込めませんでした。', retry: '「一覧を更新」を選んで再試行してください。',
+    network: 'ネットワーク接続を確認するか、しばらく待ってから再試行してください。', invalidData: 'サーバーから返された一覧の形式が正しくありません。',
+    transport: '通信プロトコル', uptime: '稼働時間', users: '累計ユーザー数', traffic: '累計通信量', logs: 'ログの保存期間',
+    operator: '運営者', notes: '備考', bulkStats: '選択中 {selected} 件 · エクスポート可能 {count} 件',
+    copiedConfig: '設定をコピーしました', copiedURL: 'サブスクリプション URL をコピーしました', manual: 'テキストを選択しました。手動でコピーしてください。',
+    decodeError: 'OpenVPN プロファイルをデコードできませんでした。', skipped: 'このプロファイルを Mihomo 形式に変換できませんでした。',
+  },
+  ko: {
+    browser: '서버 목록', readme: '사용 안내', language: '언어', subscription: 'Mihomo 구독',
+    intro: '이 URL을 Clash Verge Rev로 가져오면 최신 서버 목록과 라우팅 규칙을 받을 수 있습니다.', copyURL: 'URL 복사',
+    guide: '구독 사용 방법', install: 'Clash Verge Rev를 다운로드해 설치합니다.',
+    importStep: '위 URL을 복사합니다. 프로필(Profiles) 화면의 구독 URL 입력란에 붙여넣고 가져오기(Import)를 선택합니다.',
+    activate: '프로필을 활성화하고 규칙(Rule) 모드로 전환합니다. 프록시(Proxies)의 VPNGate-Test 그룹에서 서버를 선택합니다.',
+    diagram: '그림으로 보는 구독 설정 방법', nodes: '공개 서버', refresh: '목록 새로고침',
+    search: '서버 검색', placeholder: '호스트, IP, 국가 또는 운영자로 검색', countryFilter: '국가 또는 지역으로 필터링',
+    allCountries: '모든 국가 및 지역', sort: '서버 정렬', highestScore: '점수 높은 순', lowestLatency: '지연 시간 짧은 순',
+    fastest: '속도 빠른 순', mostSessions: '세션 많은 순', longestUptime: '가동 시간 긴 순', export: 'Mihomo YAML 내보내기',
+    selectAll: '검색 결과의 서버 모두 선택', country: '국가 / 지역', host: '호스트 / IP', score: '점수', ping: '지연 시간',
+    speed: '속도', sessions: '세션 수', config: '설정', close: '닫기', details: '서버 세부 정보', format: '내보내기 형식',
+    preview: '설정 미리보기', edit: 'Mihomo YAML 편집', copyConfig: '설정 복사', download: '{ext} 다운로드',
+    view: '보기', selectServer: '{ip} 선택', viewServer: '{ip} 설정 보기', unknown: '알 수 없음', loading: '서버 목록을 불러오는 중…',
+    noMatch: '조건에 맞는 서버가 없습니다. 검색어나 필터를 바꿔 보세요.', none: '이용할 수 있는 서버가 없습니다.',
+    updated: '마지막 업데이트 {time}', loadError: '서버 목록을 불러오지 못했습니다.', retry: '목록 새로고침을 선택해 다시 시도하세요.',
+    network: '네트워크 연결을 확인하거나 잠시 후 다시 시도하세요.', invalidData: '서버에서 잘못된 형식의 목록을 반환했습니다.',
+    transport: '전송 프로토콜', uptime: '가동 시간', users: '누적 사용자 수', traffic: '누적 트래픽', logs: '로그 보관 기간',
+    operator: '운영자', notes: '비고', bulkStats: '선택한 서버 {selected}개 · 내보낼 수 있는 서버 {count}개',
+    copiedConfig: '설정을 복사했습니다', copiedURL: '구독 URL을 복사했습니다', manual: '텍스트를 선택했습니다. 직접 복사해 주세요.',
+    decodeError: 'OpenVPN 프로필을 디코딩할 수 없습니다.', skipped: '이 프로필을 Mihomo 형식으로 변환할 수 없습니다.',
+  },
   es: {
     browser: 'Explorador de servidores', readme: 'Documentación', language: 'Idioma', subscription: 'Suscripción de Mihomo',
     intro: 'Importa esta URL en Clash Verge Rev para recibir nuevos servidores y reglas de enrutamiento.', copyURL: 'Copiar URL',
@@ -117,21 +161,21 @@ export function translate(locale, key, values = {}) {
 
 // These are the diagnostics returned by the shared converter, including stored snapshots.
 const diagnostics = [
-  ['OpenVPN profile is empty or exceeds the size limit', 'OpenVPN 配置为空或超出大小限制。', 'El perfil OpenVPN está vacío o es demasiado grande.', 'OpenVPN प्रोफ़ाइल खाली है या सीमा से बड़ी है।', 'ملف OpenVPN فارغ أو يتجاوز الحجم المسموح.'],
-  ['Could not decode the OpenVPN profile', '无法解码 OpenVPN 配置。', 'No se pudo decodificar el perfil OpenVPN.', 'OpenVPN प्रोफ़ाइल डिकोड नहीं हो सकी।', 'تعذّرت قراءة ملف OpenVPN.'],
-  ['Incomplete or duplicate certificate or key block', '证书或密钥块不完整或重复', 'Bloque de certificado o clave incompleto o duplicado', 'प्रमाणपत्र या कुंजी का ब्लॉक अधूरा है या दोहराया गया है', 'كتلة الشهادة أو المفتاح ناقصة أو مكررة'],
-  ['Unsupported directive', '不支持的指令', 'Directiva no compatible', 'असमर्थित निर्देश', 'تعليمة غير مدعومة'],
-  ['Duplicate directive or missing argument', '指令重复或缺少参数', 'Directiva duplicada o argumento ausente', 'निर्देश दोहराया गया है या तर्क मौजूद नहीं है', 'تعليمة مكررة أو وسيط مفقود'],
-  ['Invalid server IPv4 address', '节点 IPv4 地址无效。', 'Dirección IPv4 del servidor no válida.', 'सर्वर का IPv4 पता अमान्य है।', 'عنوان IPv4 للخادم غير صالح.'],
-  ['Only dev tun is supported', '仅支持 dev tun。', 'Solo se admite dev tun.', 'केवल dev tun समर्थित है।', 'يُدعم dev tun فقط.'],
-  ['remote must specify the listed server IP and a port', 'remote 需要指定列表中的节点 IP 和端口。', 'remote debe indicar la IP del servidor listado y un puerto.', 'remote में सूची वाला सर्वर IP और पोर्ट होना चाहिए।', 'يجب أن يحتوي remote على عنوان الخادم المدرج ومنفذ.'],
-  ['remote port is out of range', 'remote 端口超出范围。', 'Puerto de remote fuera de rango.', 'remote का पोर्ट सीमा से बाहर है।', 'منفذ remote خارج النطاق.'],
-  ['Unsupported transport protocol', '传输协议不受支持。', 'Protocolo de transporte no compatible.', 'ट्रांसपोर्ट प्रोटोकॉल समर्थित नहीं है।', 'بروتوكول النقل غير مدعوم.'],
-  ['Unsupported cipher or cipher negotiation list', '加密算法或协商列表不受支持。', 'Cifrado o lista de negociación no compatibles.', 'सिफ़र या उसकी वार्ता सूची समर्थित नहीं है।', 'خوارزمية التشفير أو قائمة التفاوض غير مدعومة.'],
-  ['Unsupported auth algorithm', 'auth 算法不受支持。', 'Algoritmo auth no compatible.', 'auth एल्गोरिदम समर्थित नहीं है।', 'خوارزمية auth غير مدعومة.'],
-  ['An inline PEM CA, client certificate and private key are required', '配置需要内嵌 PEM 格式的 CA、客户端证书和私钥。', 'Se requieren una CA, un certificado de cliente y una clave privada en bloques PEM integrados.', 'प्रोफ़ाइल में PEM प्रारूप का CA, क्लाइंट प्रमाणपत्र और निजी कुंजी होनी चाहिए।', 'يلزم تضمين شهادة الجهة المصدرة وشهادة العميل ومفتاحه الخاص بتنسيق PEM.'],
-  ['CA, client certificate or private key validation failed', 'CA、客户端证书或私钥校验失败。', 'Falló la validación de la CA, el certificado del cliente o la clave privada.', 'CA, क्लाइंट प्रमाणपत्र या निजी कुंजी का सत्यापन विफल रहा।', 'تعذّر التحقق من شهادة الجهة المصدرة أو شهادة العميل أو مفتاحه الخاص.'],
-  ['Duplicate server name. Kept the first entry.', '已保留第一个同名节点。', 'Nombre duplicado. Se conservó la primera entrada.', 'सर्वर का नाम दोहराया गया है। पहली प्रविष्टि रखी गई।', 'اسم الخادم مكرر. تم الاحتفاظ بالإدخال الأول.'],
+  ['OpenVPN profile is empty or exceeds the size limit', 'OpenVPN 配置为空或超出大小限制。', 'El perfil OpenVPN está vacío o es demasiado grande.', 'OpenVPN प्रोफ़ाइल खाली है या सीमा से बड़ी है।', 'ملف OpenVPN فارغ أو يتجاوز الحجم المسموح.', 'OpenVPN プロファイルが空か、サイズの上限を超えています。', 'OpenVPN 프로필이 비어 있거나 크기 제한을 초과했습니다.'],
+  ['Could not decode the OpenVPN profile', '无法解码 OpenVPN 配置。', 'No se pudo decodificar el perfil OpenVPN.', 'OpenVPN प्रोफ़ाइल डिकोड नहीं हो सकी।', 'تعذّرت قراءة ملف OpenVPN.', 'OpenVPN プロファイルをデコードできませんでした。', 'OpenVPN 프로필을 디코딩할 수 없습니다.'],
+  ['Incomplete or duplicate certificate or key block', '证书或密钥块不完整或重复', 'Bloque de certificado o clave incompleto o duplicado', 'प्रमाणपत्र या कुंजी का ब्लॉक अधूरा है या दोहराया गया है', 'كتلة الشهادة أو المفتاح ناقصة أو مكررة', '証明書または鍵のブロックが不完全か重複しています', '인증서 또는 키 블록이 불완전하거나 중복되었습니다'],
+  ['Unsupported directive', '不支持的指令', 'Directiva no compatible', 'असमर्थित निर्देश', 'تعليمة غير مدعومة', '未対応のディレクティブ', '지원하지 않는 지시문'],
+  ['Duplicate directive or missing argument', '指令重复或缺少参数', 'Directiva duplicada o argumento ausente', 'निर्देश दोहराया गया है या तर्क मौजूद नहीं है', 'تعليمة مكررة أو وسيط مفقود', 'ディレクティブが重複しているか、引数が不足しています', '지시문이 중복되었거나 인수가 누락되었습니다'],
+  ['Invalid server IPv4 address', '节点 IPv4 地址无效。', 'Dirección IPv4 del servidor no válida.', 'सर्वर का IPv4 पता अमान्य है।', 'عنوان IPv4 للخادم غير صالح.', 'サーバーの IPv4 アドレスが正しくありません。', '서버 IPv4 주소가 올바르지 않습니다.'],
+  ['Only dev tun is supported', '仅支持 dev tun。', 'Solo se admite dev tun.', 'केवल dev tun समर्थित है।', 'يُدعم dev tun فقط.', 'dev tun のみ対応しています。', 'dev tun만 지원합니다.'],
+  ['remote must specify the listed server IP and a port', 'remote 需要指定列表中的节点 IP 和端口。', 'remote debe indicar la IP del servidor listado y un puerto.', 'remote में सूची वाला सर्वर IP और पोर्ट होना चाहिए।', 'يجب أن يحتوي remote على عنوان الخادم المدرج ومنفذ.', 'remote には一覧にあるサーバーの IP アドレスとポートを指定してください。', 'remote에는 목록에 있는 서버의 IP 주소와 포트를 지정해야 합니다.'],
+  ['remote port is out of range', 'remote 端口超出范围。', 'Puerto de remote fuera de rango.', 'remote का पोर्ट सीमा से बाहर है।', 'منفذ remote خارج النطاق.', 'remote のポートが有効範囲外です。', 'remote 포트가 허용 범위를 벗어났습니다.'],
+  ['Unsupported transport protocol', '传输协议不受支持。', 'Protocolo de transporte no compatible.', 'ट्रांसपोर्ट प्रोटोकॉल समर्थित नहीं है।', 'بروتوكول النقل غير مدعوم.', 'この通信プロトコルには対応していません。', '지원하지 않는 전송 프로토콜입니다.'],
+  ['Unsupported cipher or cipher negotiation list', '加密算法或协商列表不受支持。', 'Cifrado o lista de negociación no compatibles.', 'सिफ़र या उसकी वार्ता सूची समर्थित नहीं है।', 'خوارزمية التشفير أو قائمة التفاوض غير مدعومة.', '暗号方式または暗号ネゴシエーションのリストに対応していません。', '암호화 알고리즘 또는 암호 협상 목록을 지원하지 않습니다.'],
+  ['Unsupported auth algorithm', 'auth 算法不受支持。', 'Algoritmo auth no compatible.', 'auth एल्गोरिदम समर्थित नहीं है।', 'خوارزمية auth غير مدعومة.', 'この認証アルゴリズムには対応していません。', '지원하지 않는 인증 알고리즘입니다.'],
+  ['An inline PEM CA, client certificate and private key are required', '配置需要内嵌 PEM 格式的 CA、客户端证书和私钥。', 'Se requieren una CA, un certificado de cliente y una clave privada en bloques PEM integrados.', 'प्रोफ़ाइल में PEM प्रारूप का CA, क्लाइंट प्रमाणपत्र और निजी कुंजी होनी चाहिए।', 'يلزم تضمين شهادة الجهة المصدرة وشهادة العميل ومفتاحه الخاص بتنسيق PEM.', 'PEM 形式の CA 証明書、クライアント証明書、秘密鍵をプロファイルに埋め込んでください。', '프로필에 PEM 형식의 CA 인증서, 클라이언트 인증서 및 개인 키가 포함되어야 합니다.'],
+  ['CA, client certificate or private key validation failed', 'CA、客户端证书或私钥校验失败。', 'Falló la validación de la CA, el certificado del cliente o la clave privada.', 'CA, क्लाइंट प्रमाणपत्र या निजी कुंजी का सत्यापन विफल रहा।', 'تعذّر التحقق من شهادة الجهة المصدرة أو شهادة العميل أو مفتاحه الخاص.', 'CA 証明書、クライアント証明書、または秘密鍵を検証できませんでした。', 'CA 인증서, 클라이언트 인증서 또는 개인 키의 유효성을 확인하지 못했습니다.'],
+  ['Duplicate server name. Kept the first entry.', '已保留第一个同名节点。', 'Nombre duplicado. Se conservó la primera entrada.', 'सर्वर का नाम दोहराया गया है। पहली प्रविष्टि रखी गई।', 'اسم الخادم مكرر. تم الاحتفاظ بالإدخال الأول.', 'サーバー名が重複しているため、最初の項目を使用します。', '서버 이름이 중복되어 첫 번째 항목만 유지했습니다.'],
 ];
 
 export function localizeWarning(locale, warning) {
@@ -142,7 +186,7 @@ export function localizeWarning(locale, warning) {
   const entry = diagnostics.find(([english]) => reason === english || reason.startsWith(english + ': '));
   let description = translate(locale, 'skipped');
   if (entry) {
-    const column = ['en', 'zh-CN', 'es', 'hi', 'ar'].indexOf(locale);
+    const column = ['en', 'zh-CN', 'es', 'hi', 'ar', 'ja', 'ko'].indexOf(locale);
     description = entry[column] + reason.slice(entry[0].length);
   }
   return (label && label !== 'Unknown server' ? label + separator : '') + description;

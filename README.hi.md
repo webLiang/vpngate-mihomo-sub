@@ -1,6 +1,6 @@
 # vpngate-mihomo-sub
 
-[English](./README.md) · [简体中文](./README.zh-CN.md) · [Español](./README.es.md) · [हिन्दी](./README.hi.md) · [العربية](./README.ar.md)
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [Español](./README.es.md) · [हिन्दी](./README.hi.md) · [العربية](./README.ar.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md)
 
 इस Mihomo सदस्यता से VPN Gate के सार्वजनिक रिले Clash Verge Rev में जोड़ें। आपका डिवाइस सीधे आपके चुने हुए स्वयंसेवी रिले से जुड़ता है। वेबसाइट पर आप रिले खोज सकते हैं और उसकी मूल OpenVPN प्रोफ़ाइल डाउनलोड कर सकते हैं।
 

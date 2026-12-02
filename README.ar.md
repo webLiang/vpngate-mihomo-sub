@@ -1,6 +1,6 @@
 # vpngate-mihomo-sub
 
-[English](./README.md) · [简体中文](./README.zh-CN.md) · [Español](./README.es.md) · [हिन्दी](./README.hi.md) · [العربية](./README.ar.md)
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [Español](./README.es.md) · [हिन्दी](./README.hi.md) · [العربية](./README.ar.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md)
 
 أضف خوادم VPN Gate العامة إلى Clash Verge Rev باشتراك Mihomo. يتصل جهازك مباشرةً بالخادم الذي تختاره من بين الخوادم التي يديرها المتطوعون. ويمكنك أيضًا تصفّح الخوادم على الموقع وتنزيل ملف إعداد OpenVPN الأصلي لأي منها.
 

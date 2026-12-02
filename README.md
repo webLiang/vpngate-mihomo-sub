@@ -1,6 +1,6 @@
 # vpngate-mihomo-sub
 
-[English](./README.md) · [简体中文](./README.zh-CN.md) · [Español](./README.es.md) · [हिन्दी](./README.hi.md) · [العربية](./README.ar.md)
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [Español](./README.es.md) · [हिन्दी](./README.hi.md) · [العربية](./README.ar.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md)
 
 Import the public VPN Gate relay list into Clash Verge Rev as a Mihomo subscription. Your device connects directly to the volunteer relay you select. You can also use the website to find a relay and download its OpenVPN profile.
 

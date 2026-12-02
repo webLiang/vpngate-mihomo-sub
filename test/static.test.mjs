@@ -33,14 +33,14 @@ test('refuses to publish other files from a previously used output directory', {
   await assert.rejects(buildStatic('https://example.com/project/', output), /Unexpected file/);
 });
 
-test('copies the site, translation module and five guides with the same relative URLs', async t => {
+test('copies the site, translation module and all guides with the same relative URLs', async t => {
   const output = await outputDirectory(t);
   await copySiteAssets(output);
   for (const [file, source] of siteAssets) {
     assert.deepEqual(await readFile(join(output, file)), await readFile(source));
   }
   assert.ok(siteAssets.has('index.html') && siteAssets.has('i18n.mjs'));
-  for (const locale of ['en', 'zh-CN', 'es', 'hi', 'ar']) {
+  for (const locale of ['en', 'zh-CN', 'es', 'hi', 'ar', 'ja', 'ko']) {
     const image = await readFile(join(output, 'docs/images', locale + '-guide.png'));
     assert.equal(image.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
   }

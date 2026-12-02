@@ -1,6 +1,6 @@
 # vpngate-mihomo-sub
 
-[English](./README.md) · [简体中文](./README.zh-CN.md) · [Español](./README.es.md) · [हिन्दी](./README.hi.md) · [العربية](./README.ar.md)
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [Español](./README.es.md) · [हिन्दी](./README.hi.md) · [العربية](./README.ar.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md)
 
 Importa los servidores públicos de VPN Gate en Clash Verge Rev mediante una suscripción de Mihomo. Tu dispositivo se conecta directamente al servidor voluntario que elijas. También puedes buscar servidores en el sitio web y descargar sus perfiles de OpenVPN.
 

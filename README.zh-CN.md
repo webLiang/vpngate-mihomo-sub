@@ -1,6 +1,6 @@
 # vpngate-mihomo-sub
 
-[English](./README.md) · [简体中文](./README.zh-CN.md) · [Español](./README.es.md) · [हिन्दी](./README.hi.md) · [العربية](./README.ar.md)
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [Español](./README.es.md) · [हिन्दी](./README.hi.md) · [العربية](./README.ar.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md)
 
 把 VPN Gate 志愿者提供的公开节点作为 Mihomo 订阅导入 Clash Verge Rev。设备会直接连接你选择的节点。你也可以在网页上筛选节点并下载原始 OpenVPN 配置。
 
