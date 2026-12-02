@@ -6,6 +6,24 @@
 
 [浏览节点](https://webliang.github.io/vpngate-mihomo-sub/?lang=zh-CN) · [下载订阅](https://webliang.github.io/vpngate-mihomo-sub/subscription.yaml) · [GitHub](https://github.com/webLiang/vpngate-mihomo-sub)
 
+## 客户端兼容性与下载
+
+本项目生成包含 **OpenVPN** 节点（`type: openvpn`）的 Mihomo YAML 订阅。客户端需要支持这种出站协议，仅能导入 Clash 订阅还不够。请使用 **Mihomo v1.19.26 或更高版本**，以支持这些节点采用的 CBC 加密。 [Mihomo 版本说明](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.26)
+
+- **Windows / macOS / Linux：**推荐 [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev/releases/latest)。下载时认准持续维护的 **Rev** 项目，避免误装旧版 Clash Verge。
+- **iOS / iPadOS：**推荐 **Clash Mi**，需要 iOS 15 或更高版本。 [App Store](https://apps.apple.com/us/app/clash-mi/id6744321968) · [官方下载页](https://clashmi.app/download)。下载、更新需要支持地区的 Apple 账号，中国大陆区账号无法下载。
+- **安卓：**推荐 [FlClash](https://github.com/chen08209/FlClash/releases/latest)，也可以使用 [Clash Mi](https://clashmi.app/download)。
+
+以上客户端均使用下方同一条订阅地址。请检查**内核版本**，不要只看客户端版本号；Clash Mi 的内核需要随 App 更新。
+
+**Karing 目前不推荐用于本订阅。**它使用修改版 sing-box 内核，[官方协议列表](https://karing.app/en/faq.html)未列出 OpenVPN。能导入 Clash 格式，并不代表能连接本项目中的节点。
+
+iOS、安卓也可以从网页下载单个节点的原始 `.ovpn` 文件，导入 [OpenVPN Connect](https://openvpn.net/client/)。这种方式只导入单个节点配置，不包含本项目的订阅自动更新和分流规则。 [VPN Gate 官方 OpenVPN 指南](https://www.vpngate.net/en/howto_openvpn.aspx)
+
+已在 Android 12 真机上使用 Clash Mi 1.0.33、Mihomo 1.19.34 验证：通过选定的 OpenVPN 节点成功访问 HTTPS 网页。iOS 尚未完成实际连接验证。
+
+**大量节点测速超时时：**先更新两台设备的订阅，用相同测速地址对比同一个节点 IP。生成的订阅已启用 **Unified Delay（统一延迟）**，并将组测速（含 Auto/Fallback 健康检查）设为 `http://cp.cloudflare.com/generate_204`、**15000 ms** 超时。**Clash Mi 原生界面的手动测速按钮使用 App 自己的配置**，仍需在编辑配置中设置一次上述地址和超时，YAML 无法替它填写这些本地选项。App 覆写也可能覆盖统一延迟，修改核心设置后需重新连接。统一延迟会减少首次握手对显示数值的影响，不会让实际线路变快。个别节点仍可能拒绝认证或连接超时，需要结合日志判断。
+
 ## 在 Clash Verge Rev 中连接
 
 复制下面的固定订阅地址。节点列表更新后，继续使用同一地址。
@@ -26,6 +44,8 @@ https://webliang.github.io/vpngate-mihomo-sub/subscription.yaml
 ## 更新、分流与导出
 
 GitHub Actions 计划**每两小时**重新生成公开订阅。构建失败时，已发布的上一版仍可下载。在 Clash 的订阅页点击更新，即可获取最近一次成功发布的配置。节点数量会随志愿者上线或离线而变化。遇到超时时，在当前设备上测试其他节点。
+
+每个客户端各自保存下载的配置，因此同一地址在不同更新时间会显示不同节点。YAML 顶部已标注**源数据抓取时间（UTC）和转换后的节点数**，可用来核对是否为同一批列表。建议把客户端的订阅更新间隔设为 **2 小时**。Clash Mi 使用 GitHub Pages 地址时，关闭“更新时间间隔：优先使用服务商（机场）设置”，再选择本地 2 小时间隔；App 默认是 24 小时，Pages 无法提供自定义的更新响应头。本机服务和 Worker 会通过 `profile-update-interval: 2` 向支持的客户端建议两小时更新。手机端是否检查更新取决于 App 活动或 VPN 连接，不能保证后台准点刷新。Auto/Fallback 的健康检查只检测已有节点，不会下载新的订阅列表。
 
 规则模式下，局域网地址和已收录的中国域名直连，已收录的境外域名走所选节点。其余目标按 IP 判断，中国 IP 直连，其余走节点。Clash 的五条 `RULE-SET` 各引用一个可下载的 MetaCubeX 规则集，Mihomo 每 24 小时检查一次更新。 [分流规则数据](https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo)
 

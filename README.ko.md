@@ -6,6 +6,24 @@ VPN Gate의 공개 중계 서버 목록을 Mihomo 구독으로 Clash Verge Rev�
 
 [서버 목록 보기](https://webliang.github.io/vpngate-mihomo-sub/?lang=ko) · [구독 파일 다운로드](https://webliang.github.io/vpngate-mihomo-sub/subscription.yaml) · [GitHub](https://github.com/webLiang/vpngate-mihomo-sub)
 
+## 호환 클라이언트 및 다운로드
+
+이 구독은 OpenVPN 서버(`type: openvpn`)를 포함한 Mihomo YAML입니다. 클라이언트가 OpenVPN을 지원해야 하며, CBC 암호에는 [Mihomo v1.19.26 이상](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.26)이 필요합니다.
+
+- **Windows / macOS / Linux:** [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev/releases/latest)를 권장합니다. 예전 Clash Verge와 구분하여 현재 개발 중인 Rev 버전을 선택하세요.
+- **iOS / iPadOS:** Clash Mi(iOS 15 이상)를 권장합니다. [공식 App Store](https://apps.apple.com/us/app/clash-mi/id6744321968) 또는 [공식 다운로드 페이지](https://clashmi.app/download)에서 받을 수 있습니다. 중국 본토 Apple ID로는 다운로드하거나 업데이트할 수 없으므로, 지원되는 국가·지역의 스토어 계정이 필요합니다.
+- **Android:** [FlClash](https://github.com/chen08209/FlClash/releases/latest) 또는 [Clash Mi](https://clashmi.app/download)를 권장합니다.
+
+이 클라이언트에는 아래의 동일한 구독 주소를 등록하면 됩니다. 앱 버전만으로 지원 여부를 판단할 수 없으므로 Mihomo 코어 버전도 확인하세요. Clash Mi의 코어는 앱과 함께 업데이트됩니다. Android 12 실제 기기에서 Clash Mi 1.0.33(Mihomo 1.19.34)을 사용해 선택한 OpenVPN 서버를 거쳐 HTTPS 페이지를 가져오는 데 성공했습니다. iOS의 실제 연결은 아직 검증하지 않았습니다.
+
+생성되는 설정은 `unified-delay: true`를 켜고, 세 그룹 모두 테스트 URL을 `http://cp.cloudflare.com/generate_204`, 예상 응답을 `204`, 시간 제한을 `15000` ms로 지정합니다. Auto / Fallback의 코어 검사와 이를 지원하는 대시보드의 수동 그룹 테스트에 적용됩니다.
+
+시간 초과가 많다면 두 클라이언트의 구독을 업데이트하고 같은 서버 IP와 같은 테스트 URL로 비교하세요. Clash Mi 앱 안의 수동 테스트는 YAML 대신 기기에 저장된 프로필 / 앱 설정의 URL과 시간 제한을 사용하므로, 위 값을 한 번 직접 설정해야 합니다. 앱의 덮어쓰기 설정이 Unified Delay를 덮어쓸 수도 있습니다. 코어 설정을 바꾼 뒤에는 다시 연결하세요. Unified Delay는 초기 연결·핸드셰이크의 영향을 줄이는 측정 설정이며 실제 연결 속도를 높이지는 않습니다. 인증 거부나 시간 초과로 실제 연결되지 않는 서버도 있으므로 로그를 확인하세요.
+
+**현재 이 구독에는 Karing을 권장하지 않습니다.** 수정된 sing-box 코어를 사용하며, [공식 FAQ의 지원 프로토콜 목록](https://karing.app/en/faq.html)에 OpenVPN이 없습니다. Clash 형식을 가져올 수 있다는 것만으로 OpenVPN 서버에 연결할 수 있는 것은 아닙니다.
+
+모바일에서는 [프로젝트 웹사이트](https://webliang.github.io/vpngate-mihomo-sub/?lang=ko)에서 서버별 원본 `.ovpn`을 내려받아 [OpenVPN Connect](https://openvpn.net/client/)로 가져오는 방법도 있습니다. 이 방법으로는 프로젝트의 구독 자동 업데이트나 라우팅 규칙을 가져올 수 없습니다. [VPN Gate 공식 가이드](https://www.vpngate.net/en/howto_openvpn.aspx)도 참고하세요.
+
 ## Clash Verge Rev로 연결하기
 
 아래 구독 주소를 복사하세요. 서버 목록이 바뀌어도 같은 주소를 사용할 수 있습니다.
@@ -27,9 +45,13 @@ https://webliang.github.io/vpngate-mihomo-sub/subscription.yaml
 
 GitHub Actions는 **2시간마다** 공개 구독을 다시 생성하도록 설정되어 있습니다. 빌드가 실패하면 마지막으로 배포에 성공한 버전을 계속 제공합니다. Clash에서 프로필을 업데이트해 최신 배포본을 받으세요. 서버 수는 자원봉사자의 접속 상황에 따라 달라집니다. 연결 시간이 초과되면 기기에서 다른 서버를 테스트해 보세요.
 
+각 클라이언트는 내려받은 목록을 따로 저장하므로, 같은 URL이라도 업데이트 시각이 다르면 서버 목록도 다릅니다. YAML 앞부분의 원본 데이터 수집 시각(UTC)과 변환된 서버 수를 비교하면 같은 배포본인지 확인할 수 있습니다. 서버에서 2시간마다 구독을 생성해도 기기가 자동으로 내려받는 것은 아닙니다. 클라이언트의 구독 업데이트 간격도 **2시간**으로 설정하세요.
+
+Clash Mi에서 GitHub Pages URL을 사용한다면 업데이트 간격의 '공급자 설정 우선'을 끄고 기기의 업데이트 간격을 2시간으로 설정하세요. 앱 기본값은 24시간이며 Pages는 사용자 지정 HTTP 응답 헤더를 보낼 수 없습니다. 로컬 서비스와 Worker는 지원하는 클라이언트에 `profile-update-interval: 2` 헤더를 제공합니다. 모바일의 업데이트 시점은 앱의 전면 실행이나 VPN 연결 상태에도 영향을 받으므로, 백그라운드에서 정확히 정해진 시각에 실행된다고 보장할 수는 없습니다.
+
 규칙 모드에서는 사설 네트워크의 목적지와 목록에 있는 중국 도메인에 직접 연결합니다. 목록에 있는 중국 외 도메인의 트래픽은 선택한 서버를 거칩니다. 나머지 목적지는 IP 주소로 판단해 중국 IP 대역에는 직접 연결하고 그 외에는 중계 서버를 사용합니다. 다섯 개의 `RULE-SET` 항목은 MetaCubeX의 다운로드 가능한 규칙 집합을 가리키며, Mihomo는 24시간마다 업데이트를 확인합니다. [규칙 데이터](https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo)
 
-`VPNGate-Test`는 처음에 목록의 첫 번째 서버를 선택합니다. 수동으로 선택한 서버는 직접 바꿀 때까지 유지됩니다. 자동으로 선택하려면 `VPNGate-Test` 안에서 `VPNGate-Auto`를 선택하세요. 15분마다 지연 시간을 비교하며 서버 전환 시 100밀리초의 허용 오차를 적용합니다. `VPNGate-Fallback`은 5분마다 연결 가능 여부를 확인하고 목록 순서상 가장 먼저 응답 가능한 서버를 사용합니다. 두 그룹 모두 사용 중에만 주기적으로 검사하며, 서버 전환 시 출구 국가가 바뀔 수 있습니다.
+`VPNGate-Test`는 처음에 목록의 첫 번째 서버를 선택합니다. 수동으로 선택한 서버는 직접 바꿀 때까지 유지됩니다. 자동으로 선택하려면 `VPNGate-Test` 안에서 `VPNGate-Auto`를 선택하세요. 15분마다 지연 시간을 비교하며 서버 전환 시 100밀리초의 허용 오차를 적용합니다. `VPNGate-Fallback`은 5분마다 연결 가능 여부를 확인하고 목록 순서상 가장 먼저 응답 가능한 서버를 사용합니다. 두 그룹 모두 사용 중에만 주기적으로 검사하며, 서버 전환 시 출구 국가가 바뀔 수 있습니다. 이 검사는 기존 서버만 테스트하며 구독 자체를 업데이트하지는 않습니다.
 
 시스템 프록시 설정을 따르는 브라우저에서 출구 IP를 확인하려면 **System Proxy**를 켜고 **Rule** 모드를 사용하세요. `whatismyip.com`, `whatismyipaddress.com`, `ipify.org`, `ipinfo.io`와 그 하위 도메인에는 중국 관련 규칙보다 `VPNGate-Test`가 우선 적용됩니다. **Global** 모드에서 같은 서버 선택을 따르려면 별도의 `GLOBAL` 그룹에서 `VPNGate-Test`를 선택하세요.
 

@@ -6,6 +6,24 @@ VPN Gate の公開中継サーバーを、Mihomo のサブスクリプション�
 
 [中継サーバーを探す](https://webliang.github.io/vpngate-mihomo-sub/?lang=ja) · [サブスクリプションをダウンロード](https://webliang.github.io/vpngate-mihomo-sub/subscription.yaml) · [GitHub](https://github.com/webLiang/vpngate-mihomo-sub)
 
+## 対応クライアントとダウンロード
+
+このサブスクリプションは、OpenVPN サーバー（`type: openvpn`）を含む Mihomo YAML です。クライアントは OpenVPN に対応している必要があり、CBC 暗号には [Mihomo v1.19.26 以降](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.26)が必要です。
+
+- **Windows / macOS / Linux：** [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev/releases/latest) を推奨します。旧 Clash Verge とは別の、現在開発されている Rev 版を選んでください。
+- **iOS / iPadOS：** Clash Mi（iOS 15 以降）を推奨します。[公式 App Store](https://apps.apple.com/us/app/clash-mi/id6744321968) または[公式ダウンロードページ](https://clashmi.app/download)から入手できます。中国本土の Apple ID ではダウンロード・更新できないため、対応する国・地域のストアアカウントが必要です。
+- **Android：** [FlClash](https://github.com/chen08209/FlClash/releases/latest) または [Clash Mi](https://clashmi.app/download) を推奨します。
+
+これらのクライアントには、下記の同じサブスクリプション URL を登録します。アプリのバージョンだけでは対応を判断できないため、Mihomo コアのバージョンも確認してください。Clash Mi のコアはアプリと一緒に更新されます。Android 12 の実機で Clash Mi 1.0.33（Mihomo 1.19.34）を使い、選択した OpenVPN サーバー経由で HTTPS ページを取得できることを確認しました。iOS での実際の接続は未検証です。
+
+生成する設定は `unified-delay: true` を有効にし、3 グループ共通でテスト URL を `http://cp.cloudflare.com/generate_204`、期待する応答を `204`、タイムアウトを `15000` ms にしています。これは Auto / Fallback のコアによるチェックと、対応するダッシュボードでの手動グループのテスト設定に使われます。
+
+タイムアウトが多い場合は、両クライアントのサブスクリプションを更新し、同じサーバー IP と同じテスト URL で比較してください。Clash Mi のアプリ内手動テストは、YAML ではなく端末内のプロファイル／アプリ設定の URL とタイムアウトを使うため、上記の値を一度設定してください。アプリの覆写設定で Unified Delay が上書きされる場合もあります。コア設定を変えたら再接続してください。Unified Delay は初回の接続・握手の影響を減らす測定設定で、実際の接続を高速化するものではありません。認証拒否やタイムアウトで接続できないサーバーもあるため、ログを確認してください。
+
+**このサブスクリプションには、現時点で Karing を推奨しません。** 改変版 sing-box コアを使用しており、[公式 FAQ の対応プロトコル一覧](https://karing.app/en/faq.html)に OpenVPN が含まれていません。Clash 形式を読み込めるだけでは、OpenVPN サーバーには接続できません。
+
+スマートフォンでは、[プロジェクトのウェブサイト](https://webliang.github.io/vpngate-mihomo-sub/?lang=ja)からサーバーごとの元の `.ovpn` をダウンロードし、[OpenVPN Connect](https://openvpn.net/client/) に取り込む方法もあります。この方法では、本プロジェクトのサブスクリプション自動更新や通信ルールは取り込まれません。[VPN Gate 公式ガイド](https://www.vpngate.net/en/howto_openvpn.aspx)も参照してください。
+
 ## Clash Verge Rev で接続する
 
 次のサブスクリプション URL をコピーします。サーバー一覧が更新されても、同じ URL を利用できます。
@@ -27,9 +45,13 @@ https://webliang.github.io/vpngate-mihomo-sub/subscription.yaml
 
 GitHub Actions は **2 時間ごと**に公開サブスクリプションを生成します。ビルドに失敗した場合も、直前に公開できた版を引き続き取得できます。Clash でプロファイルを更新すると、その時点の最新版が反映されます。サーバー数はボランティアの稼働状況によって変わります。タイムアウトする場合は、お使いの端末から別のサーバーをテストしてください。
 
+各クライアントはダウンロードした一覧を個別に保存するため、同じ URL でも更新時刻が違えばサーバーも異なります。YAML 冒頭の取得元データの取得日時（UTC）と変換済みサーバー数で、同じ版かを比較できます。公開側の 2 時間ごとの生成だけでは、端末の一覧は更新されません。クライアントのサブスクリプション更新間隔も **2 時間**に設定してください。
+
+Clash Mi で GitHub Pages の URL を使う場合は、更新間隔の「プロバイダーの設定を優先」を無効にし、端末側を 2 時間に設定してください。アプリの既定値は 24 時間で、Pages では独自の HTTP 応答ヘッダーを送れません。ローカルサービスと Worker は、対応クライアント向けに `profile-update-interval: 2` ヘッダーを返します。モバイルでの更新タイミングは、アプリの前面表示や VPN 接続状態にも依存し、バックグラウンドで正確に定刻実行されるとは限りません。
+
 ルールモードでは、プライベートネットワークの宛先と一覧に含まれる中国のドメインには直接接続し、一覧に含まれる中国以外のドメインには選択した中継サーバーを使います。残りの宛先は IP アドレスで判定し、中国の IP アドレスには直接、それ以外には中継サーバー経由で接続します。5 件の `RULE-SET` はそれぞれ MetaCubeX のルールセットを参照し、Mihomo が 24 時間ごとに更新を確認します。[ルールデータ](https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo)
 
-`VPNGate-Test` では初回は一覧の先頭のサーバーが選択されます。手動で選んだサーバーは、自分で変更するまで選択されたままです。自動選択を使う場合は、`VPNGate-Test` 内で `VPNGate-Auto` を選ぶと、15 分ごとに遅延を比較し、切り替え時に 100 ミリ秒の許容幅を設けます。`VPNGate-Fallback` は 5 分ごとに接続可能かを確認し、一覧の順に応答のある最初のサーバーを使います。どちらも使用中に定期チェックを行い、サーバーが切り替わると出口の国や地域が変わることがあります。
+`VPNGate-Test` では初回は一覧の先頭のサーバーが選択されます。手動で選んだサーバーは、自分で変更するまで選択されたままです。自動選択を使う場合は、`VPNGate-Test` 内で `VPNGate-Auto` を選ぶと、15 分ごとに遅延を比較し、切り替え時に 100 ミリ秒の許容幅を設けます。`VPNGate-Fallback` は 5 分ごとに接続可能かを確認し、一覧の順に応答のある最初のサーバーを使います。どちらも使用中に定期チェックを行い、サーバーが切り替わると出口の国や地域が変わることがあります。このチェックは既存のサーバーをテストするだけで、サブスクリプション自体は更新しません。
 
 システムのプロキシ設定に従うブラウザーで出口 IP を確認するには、**System Proxy** を有効にして **Rule** モードを選びます。`whatismyip.com`、`whatismyipaddress.com`、`ipify.org`、`ipinfo.io` とそのサブドメインには、中国向けルールより優先して `VPNGate-Test` を使用します。**Global** モードで同じサーバー選択に従うには、別の `GLOBAL` グループで `VPNGate-Test` を選んでください。
 

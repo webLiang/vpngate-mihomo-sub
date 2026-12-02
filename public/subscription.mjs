@@ -154,18 +154,25 @@ export function buildProxyList(servers) {
   return { yaml, count: proxies.size, warnings };
 }
 
-export function buildSubscription(servers, { rulesBaseURL } = {}) {
+export function buildSubscription(servers, { rulesBaseURL, updatedAt } = {}) {
   const { proxies, warnings } = collectProxies(servers);
   if (!proxies.size) throw new Error('No VPN Gate servers can be converted to Mihomo');
-  const lines = ['mode: rule', ...renderProxies(proxies)];
+  const lines = [];
+  if (updatedAt !== undefined) {
+    const timestamp = Date.parse(updatedAt);
+    if (!Number.isFinite(timestamp)) throw new Error('Invalid VPN Gate snapshot timestamp');
+    lines.push('# VPN Gate snapshot (UTC): ' + new Date(timestamp).toISOString());
+  }
+  lines.push('# OpenVPN relays: ' + proxies.size, 'mode: rule', 'unified-delay: true', ...renderProxies(proxies));
   const nodeChoices = Array.from(proxies.keys(), name => '      - ' + JSON.stringify(name));
-  const healthCheck = [
-    '    url: https://www.gstatic.com/generate_204', '    expected-status: "204"',
-    '    timeout: 8000', '    lazy: true',
+  const probeSettings = [
+    '    url: http://cp.cloudflare.com/generate_204', '    expected-status: "204"',
+    '    timeout: 15000',
   ];
+  const healthCheck = [...probeSettings, '    lazy: true'];
   lines.push(
     'proxy-groups:',
-    '  - name: VPNGate-Test', '    type: select', '    proxies:',
+    '  - name: VPNGate-Test', '    type: select', ...probeSettings, '    proxies:',
     ...nodeChoices, '      - "VPNGate-Auto"', '      - "VPNGate-Fallback"',
     '  - name: VPNGate-Auto', '    type: url-test', '    interval: 900', '    tolerance: 100',
     ...healthCheck, '    proxies:', ...nodeChoices,

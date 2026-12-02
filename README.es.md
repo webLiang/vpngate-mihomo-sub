@@ -6,6 +6,24 @@ Importa los servidores públicos de VPN Gate en Clash Verge Rev mediante una sus
 
 [Explorar servidores](https://webliang.github.io/vpngate-mihomo-sub/?lang=es) · [Descargar la suscripción](https://webliang.github.io/vpngate-mihomo-sub/subscription.yaml) · [GitHub](https://github.com/webLiang/vpngate-mihomo-sub)
 
+## Compatibilidad y descargas de clientes
+
+Esta suscripción contiene servidores OpenVPN (`type: openvpn`) en formato YAML de Mihomo. El cliente debe admitir OpenVPN y usar **Mihomo v1.19.26 o posterior** para los cifrados CBC. [Notas de esa versión](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.26)
+
+- **Windows / macOS / Linux:** se recomienda [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev/releases/latest). Descarga la versión **Rev**, que se mantiene actualmente, en lugar del antiguo Clash Verge.
+- **iOS / iPadOS:** se recomienda **Clash Mi**, para iOS 15 o posterior. [App Store oficial](https://apps.apple.com/us/app/clash-mi/id6744321968) · [Página oficial de descargas](https://clashmi.app/download). Las cuentas de Apple de China continental no pueden descargarlo ni actualizarlo; necesitas una cuenta de una región donde esté disponible.
+- **Android:** se recomienda [FlClash](https://github.com/chen08209/FlClash/releases/latest) o [Clash Mi](https://clashmi.app/download).
+
+Estos clientes usan la misma URL de suscripción que aparece a continuación. Comprueba la versión del núcleo: la versión de la aplicación por sí sola no garantiza la compatibilidad. En Clash Mi, el núcleo se actualiza junto con la aplicación.
+
+**Actualmente no se recomienda Karing para esta suscripción.** Utiliza un núcleo sing-box modificado y su [lista oficial de protocolos](https://karing.app/en/faq.html) no incluye OpenVPN. Poder importar una suscripción de Clash no basta para conectarse a estos servidores.
+
+Como alternativa en el móvil, descarga el archivo `.ovpn` original de un servidor desde el sitio del proyecto e impórtalo en [OpenVPN Connect](https://openvpn.net/client/). Esta opción no importa las actualizaciones automáticas de la suscripción ni las reglas de este proyecto. [Guía oficial de VPN Gate](https://www.vpngate.net/en/howto_openvpn.aspx)
+
+En un dispositivo físico con **Android 12**, se verificó que **Clash Mi 1.0.33 / Mihomo v1.19.34** podía cargar una página HTTPS a través de un servidor OpenVPN seleccionado. La conexión completa en iOS aún no se ha probado.
+
+Si muchas pruebas agotan el tiempo de espera, actualiza la suscripción en ambos clientes y compara el mismo servidor por su IP, usando la misma URL de prueba. La prueba manual nativa de Clash Mi usa la URL y el tiempo de espera guardados en el perfil o en la aplicación: el YAML no establece esos valores. Configúralos una vez como `http://cp.cloudflare.com/generate_204` y **15000 ms**, los ajustes verificados en Android. La suscripción ya activa `unified-delay: true`, pero los ajustes de sobrescritura de la aplicación pueden cambiarlo; comprueba **Unified Delay** en los ajustes del núcleo y vuelve a conectar después de cambiarlos. Unified Delay reduce la influencia del establecimiento inicial en la medición de latencia; no acelera la conexión real. Algunos servidores siguen fallando por rechazo de autenticación o por tiempo de espera agotado; consulta los registros.
+
 ## Conectarse con Clash Verge Rev
 
 Copia esta URL de suscripción. La dirección se mantiene cuando cambia la lista de servidores.
@@ -27,9 +45,13 @@ https://webliang.github.io/vpngate-mihomo-sub/subscription.yaml
 
 GitHub Actions tiene programada la generación de la suscripción pública **cada dos horas**. Si la compilación falla, la última versión publicada sigue disponible. Actualiza el perfil en Clash para obtenerla. El número de servidores varía según la disponibilidad de los voluntarios. Si uno no responde, prueba otro desde tu dispositivo.
 
+Cada cliente guarda su propia copia descargada: la misma URL puede mostrar servidores distintos si las copias se actualizaron en momentos diferentes. Publicar cada dos horas no hace que los clientes descarguen la nueva versión. Los comentarios al principio del YAML indican la hora de consulta del origen en UTC y el número de servidores convertidos para comparar las copias.
+
+Configura la actualización de la suscripción en el cliente **cada dos horas**. En Clash Mi con GitHub Pages, desactiva `prefer-provider-update-interval` y selecciona un intervalo local de dos horas: Pages no permite enviar esta cabecera HTTP personalizada y el valor predeterminado de la aplicación es de 24 horas. El servicio local y el Worker anuncian `profile-update-interval: 2` a los clientes que admiten esa cabecera. En el móvil, la programación depende de si la aplicación está en primer plano o la VPN está conectada; no se garantiza una actualización en segundo plano a la hora exacta.
+
 En el modo de reglas, las conexiones a destinos privados y a dominios chinos incluidos en las listas son directas. Los dominios incluidos que estén fuera de China usan el servidor seleccionado. Para los demás destinos se comprueba la IP. Las IP chinas usan conexión directa y el resto usa el servidor. Las cinco entradas `RULE-SET` hacen referencia a listas descargables de MetaCubeX. Mihomo comprueba sus actualizaciones cada 24 horas. [Datos de las reglas](https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo)
 
-`VPNGate-Test` selecciona inicialmente el primer servidor. Si eliges uno a mano, se mantiene hasta que lo cambies. Para automatizar la selección, elige `VPNGate-Auto` dentro de `VPNGate-Test`. Compara la latencia cada 15 minutos con una tolerancia de 100 ms para cambiar de servidor. `VPNGate-Fallback` comprueba la disponibilidad cada 5 minutos y usa el primer servidor de la lista que responde. Estos grupos realizan comprobaciones periódicas mientras están en uso. Al cambiar de servidor puede cambiar el país de salida.
+`VPNGate-Test` selecciona inicialmente el primer servidor. Si eliges uno a mano, se mantiene hasta que lo cambies. Para automatizar la selección, elige `VPNGate-Auto` dentro de `VPNGate-Test`. Compara la latencia cada 15 minutos con una tolerancia de 100 ms para cambiar de servidor. `VPNGate-Fallback` comprueba la disponibilidad cada 5 minutos y usa el primer servidor de la lista que responde. Estos grupos realizan comprobaciones periódicas mientras están en uso. Las pruebas del núcleo usan `http://cp.cloudflare.com/generate_204`, esperan HTTP **204** y tienen un tiempo de espera de **15000 ms**. Las comprobaciones de Auto y Fallback solo prueban los servidores ya descargados; no actualizan la suscripción. Al cambiar de servidor puede cambiar el país de salida.
 
 Para comprobar la IP de salida en un navegador que respeta el proxy del sistema, activa **System Proxy** y el modo **Rule**. Las solicitudes a `whatismyip.com`, `whatismyipaddress.com`, `ipify.org`, `ipinfo.io` y sus subdominios pasan por `VPNGate-Test` con prioridad sobre las reglas para China. En modo **Global**, selecciona explícitamente `VPNGate-Test` en el grupo independiente `GLOBAL` para utilizar el mismo servidor.
 

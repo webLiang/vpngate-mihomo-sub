@@ -26,7 +26,8 @@ export function makeSnapshot({ fetchedAt, servers }, options) {
     ...server, conversionError: validateServer(server, checkCredentials),
   }));
   const data = { error: false, updatedAt: fetchedAt, count: checked.length, servers: checked };
-  const subscription = checked.some(server => !server.conversionError) ? buildSubscription(checked, options) : null;
+  const subscription = checked.some(server => !server.conversionError)
+    ? buildSubscription(checked, { ...options, updatedAt: fetchedAt }) : null;
   return { data, subscription };
 }
 
@@ -48,6 +49,7 @@ export async function handleRequest(request, getSnapshot, serveAsset) {
       headers.set('Content-Type', 'application/yaml; charset=utf-8');
       headers.set('Content-Disposition', 'inline; filename="VPNGate-Test.yaml"');
       headers.set('X-Node-Count', String(subscription.count));
+      headers.set('profile-update-interval', '2');
       body = subscription.yaml;
     } else if (isServerList) {
       headers.set('Content-Type', 'application/json; charset=utf-8');

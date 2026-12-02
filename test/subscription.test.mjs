@@ -55,12 +55,25 @@ test('page exports and subscription use the same nodes, labels and UDP capabilit
 test('one relay remains the default and automatic groups probe only relay members', () => {
   const { yaml } = buildSubscription([row()]);
   const relay = '🇯🇵 Japan · 192.0.2.10';
-  const probe = ['url: https://www.gstatic.com/generate_204', 'expected-status: "204"', 'timeout: 8000', 'lazy: true'];
+  const probe = ['url: http://cp.cloudflare.com/generate_204', 'expected-status: "204"', 'timeout: 15000'];
   assert.deepEqual(proxyGroups(yaml), {
-    'VPNGate-Test': { properties: ['type: select'], members: [relay, 'VPNGate-Auto', 'VPNGate-Fallback'] },
-    'VPNGate-Auto': { properties: ['type: url-test', 'interval: 900', 'tolerance: 100', ...probe], members: [relay] },
-    'VPNGate-Fallback': { properties: ['type: fallback', 'interval: 300', ...probe], members: [relay] },
+    'VPNGate-Test': { properties: ['type: select', ...probe], members: [relay, 'VPNGate-Auto', 'VPNGate-Fallback'] },
+    'VPNGate-Auto': { properties: ['type: url-test', 'interval: 900', 'tolerance: 100', ...probe, 'lazy: true'], members: [relay] },
+    'VPNGate-Fallback': { properties: ['type: fallback', 'interval: 300', ...probe, 'lazy: true'], members: [relay] },
   });
+  assert.match(yaml, /^unified-delay: true$/m);
+});
+
+test('snapshot metadata identifies the source batch without changing relay credentials', () => {
+  const servers = [row()];
+  const first = buildSubscription(servers, { updatedAt: '2026-12-02T17:12:00+08:00' });
+  const same = buildSubscription(servers, { updatedAt: '2026-12-02T09:12:00Z' });
+  const next = buildSubscription(servers, { updatedAt: '2026-12-02T11:12:00Z' });
+  assert.equal(first.yaml, same.yaml);
+  assert.match(first.yaml, /^# VPN Gate snapshot \(UTC\): 2026-12-02T09:12:00\.000Z\n# OpenVPN relays: 1\n/);
+  assert.notEqual(first.yaml, next.yaml);
+  assert.equal(first.yaml.slice(first.yaml.indexOf('\n')), next.yaml.slice(next.yaml.indexOf('\n')));
+  assert.throws(() => buildSubscription(servers, { updatedAt: 'invalid\nmode: direct' }), /Invalid VPN Gate snapshot timestamp/);
 });
 
 test('static subscriptions resolve all rule sets on the hosting domain and subpath', () => {

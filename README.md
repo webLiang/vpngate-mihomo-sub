@@ -6,6 +6,24 @@ Import the public VPN Gate relay list into Clash Verge Rev as a Mihomo subscript
 
 [Browse relays](https://webliang.github.io/vpngate-mihomo-sub/) · [Download subscription](https://webliang.github.io/vpngate-mihomo-sub/subscription.yaml) · [GitHub](https://github.com/webLiang/vpngate-mihomo-sub)
 
+## Client compatibility and downloads
+
+This project generates a Mihomo YAML subscription containing **OpenVPN** relays (`type: openvpn`). A client must support this outbound protocol; accepting Clash subscriptions alone is not enough. Use **Mihomo v1.19.26 or later** for the CBC ciphers used by these relays. [Mihomo release notes](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.26)
+
+- **Windows / macOS / Linux:** use [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev/releases/latest). Choose the maintained **Rev** project when downloading, rather than the old Clash Verge.
+- **iOS / iPadOS:** use **Clash Mi** (iOS 15 or later). [App Store](https://apps.apple.com/us/app/clash-mi/id6744321968) · [Official downloads](https://clashmi.app/download). Downloading or updating requires an Apple account from a supported storefront; mainland China accounts cannot download it.
+- **Android:** use [FlClash](https://github.com/chen08209/FlClash/releases/latest) or [Clash Mi](https://clashmi.app/download).
+
+These clients can use the same subscription URL shown below. Check the **core version**, not just the app version. Clash Mi updates its bundled core through app updates.
+
+**Karing is currently not recommended for this subscription.** It uses a modified sing-box core, and its [official protocol list](https://karing.app/en/faq.html) does not include OpenVPN. Its ability to import Clash configurations does not by itself provide support for these relays.
+
+As an alternative on iOS or Android, download a relay's original `.ovpn` file from the website and import it into [OpenVPN Connect](https://openvpn.net/client/). This imports one relay profile, without this project's automatic subscription updates or routing rules. [VPN Gate's OpenVPN guide](https://www.vpngate.net/en/howto_openvpn.aspx)
+
+On a physical Android 12 device, Clash Mi 1.0.33 with Mihomo 1.19.34 successfully fetched an HTTPS page through a selected OpenVPN relay. End-to-end connections on iOS have not yet been verified for this project.
+
+**If many relays time out:** update both subscriptions and compare the same relay IP using the same test URL. The generated subscription enables **Unified Delay** and sets group probes to `http://cp.cloudflare.com/generate_204` with a **15000 ms** timeout, including the Auto/Fallback health checks. **Clash Mi's native manual test button uses its own profile/app settings**, so set that URL and timeout once in the profile editor; YAML does not configure those local values. App overrides can also replace Unified Delay. Reconnect after changing core settings. Unified Delay reduces the influence of initial handshakes on the displayed latency; it does not make the connection faster. Individual relays can still reject authentication or time out; check their errors in the logs.
+
 ## Connect with Clash Verge Rev
 
 Copy this subscription URL. It stays the same when the relay list changes.
@@ -26,6 +44,8 @@ https://webliang.github.io/vpngate-mihomo-sub/subscription.yaml
 ## Updates, routing and exports
 
 GitHub Actions is scheduled to rebuild the public subscription every **two hours**. If a build fails, the last successful publication stays available. Update the profile in Clash to fetch it. The relay count changes as volunteers join and leave. If a relay times out, test another one from your device.
+
+Each client keeps its own downloaded copy, so the same URL can show different relays when clients last updated at different times. The YAML header records the **source fetch time in UTC and converted relay count** to identify the snapshot. Set subscription refresh to **two hours** in your client. For Clash Mi using GitHub Pages, turn off the preference for the provider's update interval and select a local two-hour interval; the app defaults to 24 hours, and Pages cannot provide the custom update header. The local service and Worker send `profile-update-interval: 2` for clients that support it. Mobile refresh checks depend on app activity or VPN connection and do not guarantee an exact background schedule. Auto/Fallback health checks test existing relays; they do not download a new subscription.
 
 In Rule mode, private destinations and listed Chinese domains go directly. Listed domains outside China use the selected relay. For remaining destinations, Chinese IP ranges go directly and the rest use the relay. The five `RULE-SET` entries refer to downloadable MetaCubeX rule sets, which Mihomo checks every 24 hours. [Rule data](https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo)
 

@@ -46,3 +46,20 @@ test('API serves original records and gives subscription clients an error for an
   assert.equal(await (await call('/api/servers', 'HEAD')).text(), '');
   assert.equal((await call('/api/servers', 'POST')).status, 405);
 });
+
+test('subscription responses recommend a two-hour client refresh without changing JSON responses', async () => {
+  const updatedAt = new Date().toISOString();
+  const snapshot = { data: { updatedAt, servers: [record] }, subscription: { count: 1, yaml: 'mode: rule\n' } };
+  const call = (path, method) => handleRequest(
+    new Request('http://localhost' + path, { method }), () => snapshot, () => new Response(null, { status: 404 })
+  );
+  for (const method of ['GET', 'HEAD']) {
+    const response = await call('/subscription.yaml', method);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('profile-update-interval'), '2');
+    assert.equal(response.headers.get('X-Node-Count'), '1');
+    assert.equal(response.headers.get('Last-Modified'), new Date(updatedAt).toUTCString());
+    assert.equal(await response.text(), method === 'HEAD' ? '' : snapshot.subscription.yaml);
+  }
+  assert.equal((await call('/api/servers.json', 'GET')).headers.get('profile-update-interval'), null);
+});

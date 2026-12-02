@@ -84,6 +84,12 @@ test('an existing subscription fetches revised rule bytes from a fresh Pages dep
   await buildStatic(base, first);
   revision = 2;
   await buildStatic(base, second);
+  for (const output of [first, second]) {
+    const snapshot = JSON.parse(await readFile(join(output, 'api/servers.json'), 'utf8'));
+    const subscription = await readFile(join(output, 'subscription.yaml'), 'utf8');
+    assert.ok(subscription.startsWith('# VPN Gate snapshot (UTC): ' + new Date(snapshot.updatedAt).toISOString() + '\n'));
+    assert.match(subscription, /^# OpenVPN relays: 1$/m);
+  }
   const urls = async dir => [...(await readFile(join(dir, 'subscription.yaml'), 'utf8'))
     .matchAll(/^    url: (".*")$/gm)].map(match => JSON.parse(match[1]));
   const oldURLs = await urls(first);
