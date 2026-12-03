@@ -8,7 +8,7 @@ Import the public VPN Gate relay list into Clash Verge Rev as a Mihomo subscript
 
 ## Client compatibility and downloads
 
-This project generates a Mihomo YAML subscription containing **OpenVPN** relays (`type: openvpn`). A client must support this outbound protocol; accepting Clash subscriptions alone is not enough. Use **Mihomo v1.19.26 or later** for the CBC ciphers used by these relays. [Mihomo release notes](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.26)
+This project generates a Mihomo YAML subscription containing **OpenVPN** relays (`type: openvpn`). A client must support this outbound protocol; accepting Clash subscriptions alone is not enough. Use **Mihomo v1.19.28 or later**, preferably **v1.19.34 or later**, as tested here. CBC support starts at v1.19.26, but all connection stability options used below require v1.19.28. [Mihomo OpenVPN options](https://github.com/MetaCubeX/mihomo/blob/v1.19.28/adapter/outbound/openvpn.go)
 
 - **Windows / macOS / Linux:** use [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev/releases/latest). Choose the maintained **Rev** project when downloading, rather than the old Clash Verge.
 - **iOS / iPadOS:** use **Clash Mi** (iOS 15 or later). [App Store](https://apps.apple.com/us/app/clash-mi/id6744321968) · [Official downloads](https://clashmi.app/download). Downloading or updating requires an Apple account from a supported storefront; mainland China accounts cannot download it.
@@ -24,6 +24,8 @@ On a physical Android 12 device, Clash Mi 1.0.33 with Mihomo 1.19.34 successfull
 
 **If many relays time out:** update both subscriptions and compare the same relay IP using the same test URL. The generated subscription enables **Unified Delay** and sets group probes to `http://cp.cloudflare.com/generate_204` with a **15000 ms** timeout, including the Auto/Fallback health checks. **Clash Mi's native manual test button uses its own profile/app settings**, so set that URL and timeout once in the profile editor; YAML does not configure those local values. App overrides can also replace Unified Delay. Reconnect after changing core settings. Unified Delay reduces the influence of initial handshakes on the displayed latency; it does not make the connection faster. Individual relays can still reject authentication or time out; check their errors in the logs.
 
+**Connection stability:** exported relays explicitly set `ping: 3`, `ping-restart: 30` and `handshake-timeout: 30` (seconds). Mihomo does not automatically apply the server's pushed keepalive settings; explicit pings prevent VPN Gate from closing an idle tunnel, while the separate handshake timeout lets a slow initial handshake continue after a request times out. Stock Mihomo still limits an ordinary connection's initial dial to five seconds, so the first request may need a retry or a latency test beforehand. These settings cannot fix a server's `AUTH_FAILED` rejection. Testing the entire list can keep many OpenVPN tunnels active and consume battery and data; test a few relays when troubleshooting.
+
 ## Connect with Clash Verge Rev
 
 Copy this subscription URL. It stays the same when the relay list changes.
@@ -32,7 +34,7 @@ Copy this subscription URL. It stays the same when the relay list changes.
 https://webliang.github.io/vpngate-mihomo-sub/subscription.yaml
 ```
 
-1. Download the Clash Verge Rev installer for your operating system and processor from the official release page. Open the app and check the **Mihomo core version** in Settings. Use **v1.19.26 or later** for OpenVPN relays using CBC ciphers. [Official installers](https://github.com/clash-verge-rev/clash-verge-rev/releases/latest)
+1. Download the Clash Verge Rev installer for your operating system and processor from the official release page. Open the app and check the **Mihomo core version** in Settings. Use **v1.19.28 or later**, preferably **v1.19.34 or later**, for the OpenVPN ciphers and connection stability options in this subscription. [Official installers](https://github.com/clash-verge-rev/clash-verge-rev/releases/latest)
 2. Open **Profiles / Subscriptions**, paste the URL and choose **Import**. Select the new profile card to activate it.
 3. Switch to **Rule** mode. Under **Proxies**, open **VPNGate-Test**, run the latency test and choose a relay that responds. The flag, region name and IP distinguish the relays.
 4. To use it with a browser that follows your system proxy settings, enable **System Proxy**. For applications that ignore those settings, choose **TUN Mode** if you want Clash to route their traffic. TUN can require system permissions.

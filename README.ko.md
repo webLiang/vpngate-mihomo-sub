@@ -8,7 +8,7 @@ VPN Gate의 공개 중계 서버 목록을 Mihomo 구독으로 Clash Verge Rev�
 
 ## 호환 클라이언트 및 다운로드
 
-이 구독은 OpenVPN 서버(`type: openvpn`)를 포함한 Mihomo YAML입니다. 클라이언트가 OpenVPN을 지원해야 하며, CBC 암호에는 [Mihomo v1.19.26 이상](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.26)이 필요합니다.
+이 구독은 OpenVPN 서버(`type: openvpn`)를 포함한 Mihomo YAML입니다. OpenVPN을 지원하는 [Mihomo v1.19.28 이상](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.28)이 필요하며, 검증한 **v1.19.34 이상**을 권장합니다. CBC 암호는 v1.19.26부터 지원하지만, 아래의 연결 안정화 설정을 모두 사용하려면 v1.19.28 이상이 필요합니다.
 
 - **Windows / macOS / Linux:** [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev/releases/latest)를 권장합니다. 예전 Clash Verge와 구분하여 현재 개발 중인 Rev 버전을 선택하세요.
 - **iOS / iPadOS:** Clash Mi(iOS 15 이상)를 권장합니다. [공식 App Store](https://apps.apple.com/us/app/clash-mi/id6744321968) 또는 [공식 다운로드 페이지](https://clashmi.app/download)에서 받을 수 있습니다. 중국 본토 Apple ID로는 다운로드하거나 업데이트할 수 없으므로, 지원되는 국가·지역의 스토어 계정이 필요합니다.
@@ -19,6 +19,10 @@ VPN Gate의 공개 중계 서버 목록을 Mihomo 구독으로 Clash Verge Rev�
 생성되는 설정은 `unified-delay: true`를 켜고, 세 그룹 모두 테스트 URL을 `http://cp.cloudflare.com/generate_204`, 예상 응답을 `204`, 시간 제한을 `15000` ms로 지정합니다. Auto / Fallback의 코어 검사와 이를 지원하는 대시보드의 수동 그룹 테스트에 적용됩니다.
 
 시간 초과가 많다면 두 클라이언트의 구독을 업데이트하고 같은 서버 IP와 같은 테스트 URL로 비교하세요. Clash Mi 앱 안의 수동 테스트는 YAML 대신 기기에 저장된 프로필 / 앱 설정의 URL과 시간 제한을 사용하므로, 위 값을 한 번 직접 설정해야 합니다. 앱의 덮어쓰기 설정이 Unified Delay를 덮어쓸 수도 있습니다. 코어 설정을 바꾼 뒤에는 다시 연결하세요. Unified Delay는 초기 연결·핸드셰이크의 영향을 줄이는 측정 설정이며 실제 연결 속도를 높이지는 않습니다. 인증 거부나 시간 초과로 실제 연결되지 않는 서버도 있으므로 로그를 확인하세요.
+
+연결 안정화를 위해 각 서버에 `ping: 3`, `ping-restart: 30`, `handshake-timeout: 30`을 설정합니다. 단위는 모두 초입니다. VPN Gate의 유휴 연결 종료를 막고, 오래 걸리는 초기 핸드셰이크를 계속 진행하도록 합니다. 다만 기본 Mihomo는 일반 트래픽의 최초 연결에 5초 제한을 적용하므로 첫 요청은 실패할 수 있습니다. 먼저 지연 시간을 테스트하거나 잠시 기다린 뒤 다시 시도하세요. `AUTH_FAILED`는 서버의 인증 거부를 뜻하는 별도 문제이며, 이 설정으로 모든 서버에 연결할 수 있는 것은 아닙니다.
+
+모든 서버를 한꺼번에 테스트하면 여러 OpenVPN 터널을 유지하면서 배터리와 데이터 사용량이 늘어납니다. 먼저 소수의 후보만 테스트하고, 자동 전환이 필요하면 아래의 Auto / Fallback을 사용하세요.
 
 **현재 이 구독에는 Karing을 권장하지 않습니다.** 수정된 sing-box 코어를 사용하며, [공식 FAQ의 지원 프로토콜 목록](https://karing.app/en/faq.html)에 OpenVPN이 없습니다. Clash 형식을 가져올 수 있다는 것만으로 OpenVPN 서버에 연결할 수 있는 것은 아닙니다.
 
@@ -32,7 +36,7 @@ VPN Gate의 공개 중계 서버 목록을 Mihomo 구독으로 Clash Verge Rev�
 https://webliang.github.io/vpngate-mihomo-sub/subscription.yaml
 ```
 
-1. 공식 릴리스 페이지에서 운영체제와 프로세서에 맞는 Clash Verge Rev 설치 파일을 내려받으세요. 설치 후 설정에서 **Mihomo 코어 버전**을 확인하세요. CBC 암호를 사용하는 OpenVPN 서버에 연결하려면 **v1.19.26 이상**이 필요합니다. [공식 설치 파일](https://github.com/clash-verge-rev/clash-verge-rev/releases/latest)
+1. 공식 릴리스 페이지에서 운영체제와 프로세서에 맞는 Clash Verge Rev 설치 파일을 내려받으세요. 설치 후 설정에서 **Mihomo 코어 버전**을 확인하세요. **v1.19.28 이상**이 필요하며, 검증한 **v1.19.34 이상**을 권장합니다. [공식 설치 파일](https://github.com/clash-verge-rev/clash-verge-rev/releases/latest)
 2. **Profiles / Subscriptions**(프로필)에서 주소를 붙여넣고 **Import**(가져오기)를 누르세요. 새로 추가된 프로필 카드를 선택해 활성화하세요.
 3. **Rule**(규칙) 모드로 전환하세요. **Proxies**(프록시)에서 **VPNGate-Test** 그룹을 열고 지연 시간을 측정한 뒤 응답하는 서버를 선택하세요. 국기, 지역 이름, IP 주소로 서버를 구분할 수 있습니다.
 4. 시스템 프록시 설정을 따르는 브라우저에서 사용하려면 **System Proxy**를 켜세요. 이 설정을 무시하는 앱의 트래픽도 Clash를 통해 보내려면 **TUN Mode**를 사용할 수 있습니다. 이때 시스템 권한이 필요할 수 있습니다.

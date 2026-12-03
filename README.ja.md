@@ -8,7 +8,7 @@ VPN Gate の公開中継サーバーを、Mihomo のサブスクリプション�
 
 ## 対応クライアントとダウンロード
 
-このサブスクリプションは、OpenVPN サーバー（`type: openvpn`）を含む Mihomo YAML です。クライアントは OpenVPN に対応している必要があり、CBC 暗号には [Mihomo v1.19.26 以降](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.26)が必要です。
+このサブスクリプションは、OpenVPN サーバー（`type: openvpn`）を含む Mihomo YAML です。クライアントのコアには [Mihomo v1.19.28 以降](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.28)が必要で、検証済みの **v1.19.34 以降**を推奨します。CBC 暗号は v1.19.26 から対応していますが、下記の接続安定化設定をすべて利用するには v1.19.28 以降が必要です。
 
 - **Windows / macOS / Linux：** [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev/releases/latest) を推奨します。旧 Clash Verge とは別の、現在開発されている Rev 版を選んでください。
 - **iOS / iPadOS：** Clash Mi（iOS 15 以降）を推奨します。[公式 App Store](https://apps.apple.com/us/app/clash-mi/id6744321968) または[公式ダウンロードページ](https://clashmi.app/download)から入手できます。中国本土の Apple ID ではダウンロード・更新できないため、対応する国・地域のストアアカウントが必要です。
@@ -19,6 +19,10 @@ VPN Gate の公開中継サーバーを、Mihomo のサブスクリプション�
 生成する設定は `unified-delay: true` を有効にし、3 グループ共通でテスト URL を `http://cp.cloudflare.com/generate_204`、期待する応答を `204`、タイムアウトを `15000` ms にしています。これは Auto / Fallback のコアによるチェックと、対応するダッシュボードでの手動グループのテスト設定に使われます。
 
 タイムアウトが多い場合は、両クライアントのサブスクリプションを更新し、同じサーバー IP と同じテスト URL で比較してください。Clash Mi のアプリ内手動テストは、YAML ではなく端末内のプロファイル／アプリ設定の URL とタイムアウトを使うため、上記の値を一度設定してください。アプリの覆写設定で Unified Delay が上書きされる場合もあります。コア設定を変えたら再接続してください。Unified Delay は初回の接続・握手の影響を減らす測定設定で、実際の接続を高速化するものではありません。認証拒否やタイムアウトで接続できないサーバーもあるため、ログを確認してください。
+
+接続の安定化のため、各サーバーに `ping: 3`、`ping-restart: 30`、`handshake-timeout: 30`（いずれも秒）を設定しています。VPN Gate 側のアイドル切断を防ぎ、時間のかかる初回の握手を継続させます。ただし、標準 Mihomo の通常通信には接続開始時に 5 秒の制限があるため、最初のリクエストは失敗する場合があります。先に遅延テストを行うか、少し待って再試行してください。`AUTH_FAILED` はサーバーからの認証拒否を示す別の問題で、この設定ですべてのサーバーに接続できるわけではありません。
+
+全サーバーの一括テストは複数の OpenVPN トンネルを維持し、バッテリーと通信量を消費します。まず少数の候補をテストし、自動切り替えが必要な場合は下記の Auto / Fallback を利用してください。
 
 **このサブスクリプションには、現時点で Karing を推奨しません。** 改変版 sing-box コアを使用しており、[公式 FAQ の対応プロトコル一覧](https://karing.app/en/faq.html)に OpenVPN が含まれていません。Clash 形式を読み込めるだけでは、OpenVPN サーバーには接続できません。
 
@@ -32,7 +36,7 @@ VPN Gate の公開中継サーバーを、Mihomo のサブスクリプション�
 https://webliang.github.io/vpngate-mihomo-sub/subscription.yaml
 ```
 
-1. 公式リリースページから、お使いの OS とプロセッサに合う Clash Verge Rev のインストーラーをダウンロードします。インストール後、設定画面で **Mihomo コアのバージョン**を確認してください。CBC 暗号を使う OpenVPN サーバーには **v1.19.26 以降**が必要です。[公式インストーラー](https://github.com/clash-verge-rev/clash-verge-rev/releases/latest)
+1. 公式リリースページから、お使いの OS とプロセッサに合う Clash Verge Rev のインストーラーをダウンロードします。インストール後、設定画面で **Mihomo コアのバージョン**を確認してください。**v1.19.28 以降**が必要で、検証済みの **v1.19.34 以降**を推奨します。[公式インストーラー](https://github.com/clash-verge-rev/clash-verge-rev/releases/latest)
 2. **Profiles / Subscriptions**（プロファイル）を開き、URL を貼り付けて **Import**（インポート）を選びます。追加されたプロファイルのカードを選択して有効にします。
 3. **Rule**（ルール）モードに切り替えます。**Proxies**（プロキシ）の **VPNGate-Test** を開き、遅延テストを実行して、応答のあったサーバーを選びます。国旗、地域名、IP アドレスでサーバーを識別できます。
 4. システムのプロキシ設定に従うブラウザーで使う場合は、**System Proxy** を有効にします。その設定を使わないアプリの通信も Clash 経由にしたい場合は、**TUN Mode** を選べます。TUN の利用にシステムの権限が必要な場合があります。

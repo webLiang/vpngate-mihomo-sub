@@ -97,6 +97,9 @@ function convert(server) {
     name: `${flag} ${region || 'Unknown region'} · ${server.ip}`,
     type: 'openvpn', server: server.ip, port,
     proto: transport === 'tcp-client' ? 'tcp' : transport, udp: true,
+    // Mihomo does not apply the server's pushed ping settings. Keep idle
+    // VPN Gate sessions alive and let an initial handshake outlive a short request.
+    'handshake-timeout': 30, ping: 3, 'ping-restart': 30,
     cipher, auth, ca, cert, key,
   };
 }

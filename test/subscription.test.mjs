@@ -52,6 +52,35 @@ test('page exports and subscription use the same nodes, labels and UDP capabilit
   assert.match(list.yaml, /proto: "udp"\n    udp: true/);
 });
 
+test('TCP and UDP exports keep idle sessions alive without changing original credentials', () => {
+  const rows = [row(), row({ ip: '192.0.2.11', proto: 'udp' })];
+  for (const build of [buildProxyList, buildSubscription]) {
+    const { yaml, count } = build(rows);
+    const section = yaml.slice(yaml.indexOf('proxies:\n')).split('\nproxy-groups:')[0];
+    const proxies = section.split(/^  - name: /m).slice(1).map(block =>
+      Object.fromEntries([...block.matchAll(/^    ([a-z-]+): (.+)$/gm)]
+        .map(([, key, value]) => [key, JSON.parse(value)])));
+    assert.equal(count, 2);
+    assert.equal(proxies.length, 2);
+    for (const [index, proxy] of proxies.entries()) {
+      assert.equal(proxy.type, 'openvpn');
+      assert.equal(proxy.server, rows[index].ip);
+      assert.equal(proxy.port, 443);
+      assert.equal(proxy.proto, index === 0 ? 'tcp' : 'udp');
+      assert.equal(proxy['handshake-timeout'], 30);
+      assert.equal(proxy.ping, 3);
+      assert.equal(proxy['ping-restart'], 30);
+      assert.equal(proxy.cipher, 'AES-128-CBC');
+      assert.equal(proxy.auth, 'SHA1');
+      const raw = decodeProfile(rows[index].configDataBase64).replaceAll('\r\n', '\n');
+      for (const field of ['ca', 'cert', 'key']) {
+        const original = raw.split(`<${field}>\n`)[1].split(`\n</${field}>`)[0];
+        assert.equal(proxy[field], original);
+      }
+    }
+  }
+});
+
 test('one relay remains the default and automatic groups probe only relay members', () => {
   const { yaml } = buildSubscription([row()]);
   const relay = '🇯🇵 Japan · 192.0.2.10';

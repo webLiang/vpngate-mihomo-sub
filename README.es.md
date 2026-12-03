@@ -8,7 +8,7 @@ Importa los servidores públicos de VPN Gate en Clash Verge Rev mediante una sus
 
 ## Compatibilidad y descargas de clientes
 
-Esta suscripción contiene servidores OpenVPN (`type: openvpn`) en formato YAML de Mihomo. El cliente debe admitir OpenVPN y usar **Mihomo v1.19.26 o posterior** para los cifrados CBC. [Notas de esa versión](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.26)
+Esta suscripción contiene servidores OpenVPN (`type: openvpn`) en formato YAML de Mihomo. El cliente debe admitir OpenVPN y usar **Mihomo v1.19.28 o posterior**; se recomienda **v1.19.34 o posterior**, con v1.19.34 verificada en las pruebas del proyecto. El soporte de CBC llegó en v1.19.26, pero los tres ajustes de estabilidad usados aquí requieren v1.19.28. [Notas de v1.19.28](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.28)
 
 - **Windows / macOS / Linux:** se recomienda [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev/releases/latest). Descarga la versión **Rev**, que se mantiene actualmente, en lugar del antiguo Clash Verge.
 - **iOS / iPadOS:** se recomienda **Clash Mi**, para iOS 15 o posterior. [App Store oficial](https://apps.apple.com/us/app/clash-mi/id6744321968) · [Página oficial de descargas](https://clashmi.app/download). Las cuentas de Apple de China continental no pueden descargarlo ni actualizarlo; necesitas una cuenta de una región donde esté disponible.
@@ -24,6 +24,8 @@ En un dispositivo físico con **Android 12**, se verificó que **Clash Mi 1.0.33
 
 Si muchas pruebas agotan el tiempo de espera, actualiza la suscripción en ambos clientes y compara el mismo servidor por su IP, usando la misma URL de prueba. La prueba manual nativa de Clash Mi usa la URL y el tiempo de espera guardados en el perfil o en la aplicación: el YAML no establece esos valores. Configúralos una vez como `http://cp.cloudflare.com/generate_204` y **15000 ms**, los ajustes verificados en Android. La suscripción ya activa `unified-delay: true`, pero los ajustes de sobrescritura de la aplicación pueden cambiarlo; comprueba **Unified Delay** en los ajustes del núcleo y vuelve a conectar después de cambiarlos. Unified Delay reduce la influencia del establecimiento inicial en la medición de latencia; no acelera la conexión real. Algunos servidores siguen fallando por rechazo de autenticación o por tiempo de espera agotado; consulta los registros.
 
+Cada servidor generado incluye `ping: 3`, `ping-restart: 30` y `handshake-timeout: 30`, en segundos. Estos ajustes evitan cierres por inactividad de VPN Gate y permiten esperar una negociación inicial lenta. Aun así, una primera solicitud normal puede alcanzar el límite de 5 segundos de Mihomo; prueba antes el servidor o vuelve a intentarlo. No garantizan que todos los servidores funcionen: `AUTH_FAILED` indica un rechazo del servidor. Probar todos a la vez mantiene varios túneles OpenVPN activos y consume batería y datos; prueba unos pocos.
+
 ## Conectarse con Clash Verge Rev
 
 Copia esta URL de suscripción. La dirección se mantiene cuando cambia la lista de servidores.
@@ -32,7 +34,7 @@ Copia esta URL de suscripción. La dirección se mantiene cuando cambia la lista
 https://webliang.github.io/vpngate-mihomo-sub/subscription.yaml
 ```
 
-1. Descarga el instalador oficial de Clash Verge Rev para tu sistema operativo y procesador. Una vez instalada la aplicación, comprueba en los ajustes la **versión del núcleo Mihomo**. Usa la **v1.19.26 o posterior** para los servidores OpenVPN que emplean cifrado CBC. [Descargas oficiales](https://github.com/clash-verge-rev/clash-verge-rev/releases/latest)
+1. Descarga el instalador oficial de Clash Verge Rev para tu sistema operativo y procesador. Una vez instalada la aplicación, comprueba en los ajustes la **versión del núcleo Mihomo**. Usa la **v1.19.28 o posterior** para estos servidores OpenVPN; se recomienda **v1.19.34 o posterior**. [Descargas oficiales](https://github.com/clash-verge-rev/clash-verge-rev/releases/latest)
 2. Abre **Profiles / Subscriptions** (suscripciones), pega la URL y pulsa **Import** (importar). Selecciona la tarjeta del nuevo perfil para activarlo.
 3. Activa el modo **Rule** (reglas). En **Proxies**, abre el grupo **VPNGate-Test**, ejecuta la prueba de latencia y selecciona un servidor que responda. La bandera, la región y la IP permiten distinguirlos.
 4. Para usar un navegador que respete la configuración de proxy del sistema, activa **System Proxy**. Si quieres incluir aplicaciones que ignoran esa configuración, activa **TUN Mode**. El sistema puede pedirte permisos.

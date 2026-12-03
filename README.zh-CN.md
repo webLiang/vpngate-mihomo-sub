@@ -8,7 +8,7 @@
 
 ## 客户端兼容性与下载
 
-本项目生成包含 **OpenVPN** 节点（`type: openvpn`）的 Mihomo YAML 订阅。客户端需要支持这种出站协议，仅能导入 Clash 订阅还不够。请使用 **Mihomo v1.19.26 或更高版本**，以支持这些节点采用的 CBC 加密。 [Mihomo 版本说明](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.26)
+本项目生成包含 **OpenVPN** 节点（`type: openvpn`）的 Mihomo YAML 订阅。客户端需要支持这种出站协议，仅能导入 Clash 订阅还不够。请使用 **Mihomo v1.19.28 或更高版本**，推荐本次验证的 **v1.19.34 或更高版本**。CBC 加密从 v1.19.26 起支持，但下述连接稳定性选项全部生效需要 v1.19.28。 [Mihomo OpenVPN 配置选项](https://github.com/MetaCubeX/mihomo/blob/v1.19.28/adapter/outbound/openvpn.go)
 
 - **Windows / macOS / Linux：**推荐 [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev/releases/latest)。下载时认准持续维护的 **Rev** 项目，避免误装旧版 Clash Verge。
 - **iOS / iPadOS：**推荐 **Clash Mi**，需要 iOS 15 或更高版本。 [App Store](https://apps.apple.com/us/app/clash-mi/id6744321968) · [官方下载页](https://clashmi.app/download)。下载、更新需要支持地区的 Apple 账号，中国大陆区账号无法下载。
@@ -24,6 +24,8 @@ iOS、安卓也可以从网页下载单个节点的原始 `.ovpn` 文件，导�
 
 **大量节点测速超时时：**先更新两台设备的订阅，用相同测速地址对比同一个节点 IP。生成的订阅已启用 **Unified Delay（统一延迟）**，并将组测速（含 Auto/Fallback 健康检查）设为 `http://cp.cloudflare.com/generate_204`、**15000 ms** 超时。**Clash Mi 原生界面的手动测速按钮使用 App 自己的配置**，仍需在编辑配置中设置一次上述地址和超时，YAML 无法替它填写这些本地选项。App 覆写也可能覆盖统一延迟，修改核心设置后需重新连接。统一延迟会减少首次握手对显示数值的影响，不会让实际线路变快。个别节点仍可能拒绝认证或连接超时，需要结合日志判断。
 
+**连接稳定性：**导出的节点已显式设置 `ping: 3`、`ping-restart: 30`、`handshake-timeout: 30`，单位均为秒。Mihomo 不会自动采用服务端推送的保活设置；显式保活可避免 VPN Gate 关闭空闲隧道，独立握手超时则允许较慢的首次握手在请求超时后继续完成。Mihomo 普通连接的首次拨号仍有 5 秒限制，因此首次访问可能需要重试，或先对选定节点测一次延迟。这些设置不能解决服务端的 `AUTH_FAILED` 认证拒绝。全量测速可能让多条 OpenVPN 隧道持续存活、增加耗电和流量，排查时建议先测少量节点。
+
 ## 在 Clash Verge Rev 中连接
 
 复制下面的固定订阅地址。节点列表更新后，继续使用同一地址。
@@ -32,7 +34,7 @@ iOS、安卓也可以从网页下载单个节点的原始 `.ovpn` 文件，导�
 https://webliang.github.io/vpngate-mihomo-sub/subscription.yaml
 ```
 
-1. 从官方发布页下载与你的操作系统和处理器匹配的 Clash Verge Rev 安装包。安装后打开设置，查看 **Mihomo 内核版本**。使用 **v1.19.26 或更高版本**，以支持采用 CBC 加密的 OpenVPN 节点。 [官方下载](https://github.com/clash-verge-rev/clash-verge-rev/releases/latest)
+1. 从官方发布页下载与你的操作系统和处理器匹配的 Clash Verge Rev 安装包。安装后打开设置，查看 **Mihomo 内核版本**。使用 **v1.19.28 或更高版本**，推荐 **v1.19.34 或更高版本**，以支持订阅中的 OpenVPN 加密和连接稳定性选项。 [官方下载](https://github.com/clash-verge-rev/clash-verge-rev/releases/latest)
 2. 打开**订阅**，粘贴地址并点击**导入**，再点选新出现的订阅卡片以启用配置。
 3. 切到**规则**模式，在**代理**页展开 **VPNGate-Test**，测延迟并选一个有响应的节点。国旗、地区名和 IP 可以帮助你区分节点。
 4. 浏览器使用系统代理时，打开**系统代理**即可。对忽略系统代理设置的应用，可以按需启用 **TUN 模式**来接管流量，系统可能要求授权。
