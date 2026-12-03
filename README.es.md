@@ -26,6 +26,8 @@ Si muchas pruebas agotan el tiempo de espera, actualiza la suscripción en ambos
 
 Cada servidor generado incluye `ping: 3`, `ping-restart: 30` y `handshake-timeout: 30`, en segundos. Estos ajustes evitan cierres por inactividad de VPN Gate y permiten esperar una negociación inicial lenta. Aun así, una primera solicitud normal puede alcanzar el límite de 5 segundos de Mihomo; prueba antes el servidor o vuelve a intentarlo. No garantizan que todos los servidores funcionen: `AUTH_FAILED` indica un rechazo del servidor. Probar todos a la vez mantiene varios túneles OpenVPN activos y consume batería y datos; prueba unos pocos.
 
+Los servidores OpenVPN generados también activan `remote-dns-resolve: true` con `dns: [1.1.1.1, 8.8.8.8]`. Los dominios del tráfico enviado por el proxy se resuelven a través del servidor VPN seleccionado, evitando respuestas incorrectas del DNS local para Google. En Quetta sobre Android, Google Search pasó de mostrar `ERR_CONNECTION_CLOSED` a cargar tras activar este DNS por servidor, sin cambiar de servidor. El tráfico directo sigue usando el DNS del cliente; si el navegador conserva una IP incorrecta en caché, puede ser necesario recargar la página.
+
 ## Conectarse con Clash Verge Rev
 
 Copia esta URL de suscripción. La dirección se mantiene cuando cambia la lista de servidores.

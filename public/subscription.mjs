@@ -100,6 +100,8 @@ function convert(server) {
     // Mihomo does not apply the server's pushed ping settings. Keep idle
     // VPN Gate sessions alive and let an initial handshake outlive a short request.
     'handshake-timeout': 30, ping: 3, 'ping-restart': 30,
+    // Resolve proxied destinations inside the tunnel instead of reusing local DNS answers.
+    'remote-dns-resolve': true, dns: ['1.1.1.1', '8.8.8.8'],
     cipher, auth, ca, cert, key,
   };
 }

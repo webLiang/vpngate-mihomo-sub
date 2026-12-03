@@ -26,6 +26,8 @@ On a physical Android 12 device, Clash Mi 1.0.33 with Mihomo 1.19.34 successfull
 
 **Connection stability:** exported relays explicitly set `ping: 3`, `ping-restart: 30` and `handshake-timeout: 30` (seconds). Mihomo does not automatically apply the server's pushed keepalive settings; explicit pings prevent VPN Gate from closing an idle tunnel, while the separate handshake timeout lets a slow initial handshake continue after a request times out. Stock Mihomo still limits an ordinary connection's initial dial to five seconds, so the first request may need a retry or a latency test beforehand. These settings cannot fix a server's `AUTH_FAILED` rejection. Testing the entire list can keep many OpenVPN tunnels active and consume battery and data; test a few relays when troubleshooting.
 
+**Some websites fail while others work:** incorrect local DNS answers can affect individual domains such as Google. Exported nodes enable `remote-dns-resolve: true` with `dns: ["1.1.1.1", "8.8.8.8"]`, so proxied domain connections resolve their destination through the selected VPN relay. This was verified on Android in Quetta: Google search loaded after enabling node DNS on the same relay. Direct connections continue to use the client's DNS; reload a browser page if it retains an old address.
+
 ## Connect with Clash Verge Rev
 
 Copy this subscription URL. It stays the same when the relay list changes.

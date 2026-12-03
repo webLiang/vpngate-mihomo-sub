@@ -52,7 +52,7 @@ test('page exports and subscription use the same nodes, labels and UDP capabilit
   assert.match(list.yaml, /proto: "udp"\n    udp: true/);
 });
 
-test('TCP and UDP exports keep idle sessions alive without changing original credentials', () => {
+test('TCP and UDP exports preserve credentials while enabling keepalive and DNS inside the tunnel', () => {
   const rows = [row(), row({ ip: '192.0.2.11', proto: 'udp' })];
   for (const build of [buildProxyList, buildSubscription]) {
     const { yaml, count } = build(rows);
@@ -70,6 +70,8 @@ test('TCP and UDP exports keep idle sessions alive without changing original cre
       assert.equal(proxy['handshake-timeout'], 30);
       assert.equal(proxy.ping, 3);
       assert.equal(proxy['ping-restart'], 30);
+      assert.equal(proxy['remote-dns-resolve'], true);
+      assert.deepEqual(proxy.dns, ['1.1.1.1', '8.8.8.8']);
       assert.equal(proxy.cipher, 'AES-128-CBC');
       assert.equal(proxy.auth, 'SHA1');
       const raw = decodeProfile(rows[index].configDataBase64).replaceAll('\r\n', '\n');
