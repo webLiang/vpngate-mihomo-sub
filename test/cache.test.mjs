@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -10,10 +10,18 @@ import { handleRequest } from '../api.mjs';
 const record = { ip: '192.0.2.1', countryShort: 'JP', configDataBase64: btoa('dev tap') };
 const feed = () => ({ fetchedAt: new Date().toISOString(), servers: [record] });
 
-test('concurrent refreshes share one fetch and a restart reuses the saved snapshot', async t => {
+async function cacheFile(t, initial) {
   const dir = await mkdtemp(join(tmpdir(), 'vpngate-mihomo-sub-cache-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const file = join(dir, 'servers.json');
+  if (initial) await writeFile(file, JSON.stringify(initial));
+  return file;
+}
+
+const staleFeed = () => ({ ...feed(), fetchedAt: new Date(Date.now() - 600_000).toISOString() });
+
+test('concurrent refreshes share one fetch and a restart reuses the saved snapshot', async t => {
+  const file = await cacheFile(t);
   let calls = 0, finish;
   const getSnapshot = await openCache(file, () => {
     calls++;
@@ -29,6 +37,57 @@ test('concurrent refreshes share one fetch and a restart reuses the saved snapsh
   assert.deepEqual(await restored(), a);
   // Forced refresh with the upstream offline still returns the previous timestamp.
   assert.deepEqual(await restored(true), a);
+});
+
+test('a single update during startup gets the refreshed list when the disk cache is stale', async t => {
+  const file = await cacheFile(t, staleFeed());
+  const fresh = feed();
+  const load = t.mock.fn(async () => fresh);
+  const getSnapshot = await openCache(file, load);
+  const [startup, client] = await Promise.all([getSnapshot(), getSnapshot()]);
+  assert.equal(load.mock.callCount(), 1);
+  assert.equal(startup, client);
+  assert.equal(client.data.updatedAt, fresh.fetchedAt);
+});
+
+test('after five seconds only ordinary updates fall back while the same refresh continues', async t => {
+  const stale = staleFeed();
+  const file = await cacheFile(t, stale);
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let finish;
+  const load = t.mock.fn(() => new Promise(resolve => { finish = resolve; }));
+  const getSnapshot = await openCache(file, load);
+  const ordinary = getSnapshot();
+  const forced = getSnapshot(true);
+  t.mock.timers.tick(4_999);
+  const waiting = Symbol();
+  assert.equal(await Promise.race([ordinary, new Promise(resolve => setImmediate(resolve, waiting))]), waiting);
+  t.mock.timers.tick(1);
+  assert.equal((await ordinary).data.updatedAt, stale.fetchedAt);
+  const fresh = feed();
+  finish(fresh);
+  const refreshed = await forced;
+  assert.equal(refreshed.data.updatedAt, fresh.fetchedAt);
+  assert.equal(await getSnapshot(), refreshed);
+  const restored = await openCache(file, load);
+  assert.deepEqual(await restored(), refreshed);
+  assert.equal(load.mock.callCount(), 1);
+});
+
+test('a failed stale refresh keeps the old snapshot and backs off for 30 seconds', async t => {
+  const stale = staleFeed();
+  const file = await cacheFile(t, stale);
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  const load = t.mock.fn(async () => { throw new Error('upstream offline'); });
+  const getSnapshot = await openCache(file, load);
+  const fallback = await getSnapshot();
+  assert.equal(fallback.data.updatedAt, stale.fetchedAt);
+  t.mock.timers.tick(29_999);
+  assert.equal(await getSnapshot(), fallback);
+  assert.equal(load.mock.callCount(), 1);
+  t.mock.timers.tick(1);
+  assert.equal(await getSnapshot(), fallback);
+  assert.equal(load.mock.callCount(), 2);
 });
 
 test('API serves original records and gives subscription clients an error for an empty conversion', async () => {

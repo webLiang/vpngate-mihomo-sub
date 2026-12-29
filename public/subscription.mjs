@@ -125,12 +125,17 @@ export function validateServer(server, checkCredentials) {
 
 function collectProxies(servers) {
   const proxies = new Map();
+  const endpoints = new Set();
   const warnings = [];
   for (const server of servers) {
     try {
       if (server?.conversionError) throw new Error(server.conversionError);
       const proxy = convert(server);
-      if (proxies.has(proxy.name)) throw new Error('Duplicate server name. Kept the first entry.');
+      const endpoint = `${proxy.server}:${proxy.port}/${proxy.proto}`;
+      if (endpoints.has(endpoint)) throw new Error('Duplicate endpoint. Kept the first entry.');
+      endpoints.add(endpoint);
+      // Keep the original name for saved selections, but retain alternate ports/transports.
+      if (proxies.has(proxy.name)) proxy.name += ` · ${proxy.proto.toUpperCase()} ${proxy.port}`;
       proxies.set(proxy.name, proxy);
     } catch (error) {
       const label = validIPv4(server?.ip) ? server.ip : 'Unknown server';
@@ -138,6 +143,26 @@ function collectProxies(servers) {
     }
   }
   return { proxies, warnings };
+}
+
+// Mihomo can probe both automatic groups at startup, even with lazy enabled.
+// Use the same short list in both so they can reuse the same OpenVPN tunnels.
+function relayChoices(proxies) {
+  const limit = 8;
+  const networks = new Set();
+  const preferred = [];
+  const remaining = [];
+  for (const { name, server } of proxies.values()) {
+    const network = server.slice(0, server.lastIndexOf('.'));
+    if (preferred.length < limit && !networks.has(network)) {
+      networks.add(network);
+      preferred.push(name);
+    } else {
+      remaining.push(name);
+    }
+  }
+  const all = [...preferred, ...remaining].map(name => '      - ' + JSON.stringify(name));
+  return { all, automatic: all.slice(0, limit) };
 }
 
 // JSON string literals also serve as YAML double-quoted scalars. In particular,
@@ -169,7 +194,7 @@ export function buildSubscription(servers, { rulesBaseURL, updatedAt } = {}) {
     lines.push('# VPN Gate snapshot (UTC): ' + new Date(timestamp).toISOString());
   }
   lines.push('# OpenVPN relays: ' + proxies.size, 'mode: rule', 'unified-delay: true', ...renderProxies(proxies));
-  const nodeChoices = Array.from(proxies.keys(), name => '      - ' + JSON.stringify(name));
+  const { all, automatic } = relayChoices(proxies);
   const probeSettings = [
     '    url: http://cp.cloudflare.com/generate_204', '    expected-status: "204"',
     '    timeout: 15000',
@@ -178,11 +203,11 @@ export function buildSubscription(servers, { rulesBaseURL, updatedAt } = {}) {
   lines.push(
     'proxy-groups:',
     '  - name: VPNGate-Test', '    type: select', ...probeSettings, '    proxies:',
-    ...nodeChoices, '      - "VPNGate-Auto"', '      - "VPNGate-Fallback"',
+    ...all, '      - "VPNGate-Auto"', '      - "VPNGate-Fallback"',
     '  - name: VPNGate-Auto', '    type: url-test', '    interval: 900', '    tolerance: 100',
-    ...healthCheck, '    proxies:', ...nodeChoices,
+    ...healthCheck, '    proxies:', ...automatic,
     '  - name: VPNGate-Fallback', '    type: fallback', '    interval: 300',
-    ...healthCheck, '    proxies:', ...nodeChoices,
+    ...healthCheck, '    proxies:', ...automatic,
   );
   lines.push('rule-providers:');
   for (const [name, source, behavior] of ruleSources) {

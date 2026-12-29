@@ -189,7 +189,7 @@ const diagnostics = [
   ['Unsupported auth algorithm', 'auth 算法不受支持。', 'Algoritmo auth no compatible.', 'auth एल्गोरिदम समर्थित नहीं है।', 'خوارزمية auth غير مدعومة.', 'この認証アルゴリズムには対応していません。', '지원하지 않는 인증 알고리즘입니다.'],
   ['An inline PEM CA, client certificate and private key are required', '配置需要内嵌 PEM 格式的 CA、客户端证书和私钥。', 'Se requieren una CA, un certificado de cliente y una clave privada en bloques PEM integrados.', 'प्रोफ़ाइल में PEM प्रारूप का CA, क्लाइंट प्रमाणपत्र और निजी कुंजी होनी चाहिए।', 'يلزم تضمين شهادة الجهة المصدرة وشهادة العميل ومفتاحه الخاص بتنسيق PEM.', 'PEM 形式の CA 証明書、クライアント証明書、秘密鍵をプロファイルに埋め込んでください。', '프로필에 PEM 형식의 CA 인증서, 클라이언트 인증서 및 개인 키가 포함되어야 합니다.'],
   ['CA, client certificate or private key validation failed', 'CA、客户端证书或私钥校验失败。', 'Falló la validación de la CA, el certificado del cliente o la clave privada.', 'CA, क्लाइंट प्रमाणपत्र या निजी कुंजी का सत्यापन विफल रहा।', 'تعذّر التحقق من شهادة الجهة المصدرة أو شهادة العميل أو مفتاحه الخاص.', 'CA 証明書、クライアント証明書、または秘密鍵を検証できませんでした。', 'CA 인증서, 클라이언트 인증서 또는 개인 키의 유효성을 확인하지 못했습니다.'],
-  ['Duplicate server name. Kept the first entry.', '已保留第一个同名节点。', 'Nombre duplicado. Se conservó la primera entrada.', 'सर्वर का नाम दोहराया गया है। पहली प्रविष्टि रखी गई।', 'اسم الخادم مكرر. تم الاحتفاظ بالإدخال الأول.', 'サーバー名が重複しているため、最初の項目を使用します。', '서버 이름이 중복되어 첫 번째 항목만 유지했습니다.'],
+  ['Duplicate endpoint. Kept the first entry.', 'IP、协议和端口重复，已保留第一个节点。', 'IP, protocolo y puerto duplicados. Se conservó la primera entrada.', 'IP, प्रोटोकॉल और पोर्ट एक जैसे हैं। पहली प्रविष्टि रखी गई।', 'عنوان IP والبروتوكول والمنفذ مكررة. تم الاحتفاظ بالإدخال الأول.', 'IP・プロトコル・ポートが重複しているため、最初の項目を使用します。', 'IP, 프로토콜, 포트가 중복되어 첫 번째 항목만 유지했습니다.'],
 ];
 
 export function localizeWarning(locale, warning) {

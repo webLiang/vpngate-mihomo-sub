@@ -46,7 +46,9 @@ function transport(server) {
   try {
     const raw = decodeProfile(server.configDataBase64);
     const match = /^\s*proto\s+(tcp|udp)(?:[46])?(?:-client)?\s*(?:[#;].*)?$/im.exec(raw);
-    return match ? match[1].toUpperCase() : t('unknown');
+    if (!match) return t('unknown');
+    const port = /^\s*remote\s+\S+\s+(\d{1,5})\b/im.exec(raw)?.[1];
+    return [match[1].toUpperCase(), port].filter(Boolean).join(' ');
   } catch {
     return t('unknown');
   }

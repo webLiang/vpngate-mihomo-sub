@@ -20,11 +20,15 @@
 
 iOS、安卓也可以从网页下载单个节点的原始 `.ovpn` 文件，导入 [OpenVPN Connect](https://openvpn.net/client/)。这种方式只导入单个节点配置，不包含本项目的订阅自动更新和分流规则。 [VPN Gate 官方 OpenVPN 指南](https://www.vpngate.net/en/howto_openvpn.aspx)
 
-已在 Android 12 真机上使用 Clash Mi 1.0.33、Mihomo 1.19.34 验证：通过选定的 OpenVPN 节点成功访问 HTTPS 网页。iOS 尚未完成实际连接验证。
+[VPN Gate 官网](https://www.vpngate.net/cn/#LIST) 的 OpenVPN 一栏列出可选协议和端口。本项目按[官方 CSV](https://www.vpngate.net/api/iphone/) 中每条记录的原始配置生成入口。官网可能同时提供 TCP 和 UDP，而 CSV 只给出其中一种。缺少有效配置的记录会跳过。官网只显示部分节点，列出的入口也可能在你的网络上超时。
 
-**大量节点测速超时时：**先更新两台设备的订阅，用相同测速地址对比同一个节点 IP。生成的订阅已启用 **Unified Delay（统一延迟）**，并将组测速（含 Auto/Fallback 健康检查）设为 `http://cp.cloudflare.com/generate_204`、**15000 ms** 超时。**Clash Mi 原生界面的手动测速按钮使用 App 自己的配置**，仍需在编辑配置中设置一次上述地址和超时，YAML 无法替它填写这些本地选项。App 覆写也可能覆盖统一延迟，修改核心设置后需重新连接。统一延迟会减少首次握手对显示数值的影响，不会让实际线路变快。个别节点仍可能拒绝认证或连接超时，需要结合日志判断。
+已在 Android 12 真机上使用 Clash Mi 1.0.33、Mihomo 1.19.34 验证：通过选定的 OpenVPN 节点成功访问 HTTPS 网页。在 iPhone 上用原生 OpenVPN Connect 测试同一个 TCP 443 入口时，Wi-Fi 下可连接并浏览网页，一次 5G 测试则超时。实际可用性取决于所在网络。
 
-**连接稳定性：**导出的节点已显式设置 `ping: 3`、`ping-restart: 30`、`handshake-timeout: 30`，单位均为秒。Mihomo 不会自动采用服务端推送的保活设置；显式保活可避免 VPN Gate 关闭空闲隧道，独立握手超时则允许较慢的首次握手在请求超时后继续完成。Mihomo 普通连接的首次拨号仍有 5 秒限制，因此首次访问可能需要重试，或先对选定节点测一次延迟。这些设置不能解决服务端的 `AUTH_FAILED` 认证拒绝。全量测速可能让多条 OpenVPN 隧道持续存活、增加耗电和流量，排查时建议先测少量节点。
+**大量节点测速超时怎么办？** 先核对当前启用的订阅和 YAML 顶部的抓取时间。若地址是 `127.0.0.1:18788`，更新时必须在同一设备上运行本机服务。Clash Verge 节点旁的 UDP 标签表示支持转发 UDP 流量，OpenVPN 隧道的实际协议和端口看 YAML 中的 `proto` 和 `port`。跨设备比较时，请核对 IP、协议、端口和测速地址。
+
+生成的订阅已启用 **Unified Delay（统一延迟）**，并将组测速（含 Auto/Fallback 健康检查）设为 `http://cp.cloudflare.com/generate_204`、**15000 ms** 超时。**Clash Mi 原生界面的手动测速按钮使用 App 自己的配置**，仍需在编辑配置中设置一次上述地址和超时，YAML 无法替它填写这些本地选项。App 覆写也可能覆盖统一延迟，修改核心设置后需重新连接。统一延迟会减少首次握手对显示数值的影响，不会让实际线路变快。个别节点仍可能拒绝认证或连接超时，需要结合日志判断。
+
+**连接稳定性：**导出的节点已显式设置 `ping: 3`、`ping-restart: 30`、`handshake-timeout: 30`，单位均为秒。Mihomo 不会自动采用服务端推送的保活设置；显式保活可避免 VPN Gate 关闭空闲隧道，独立握手超时则允许较慢的首次握手在请求超时后继续完成。Mihomo 普通连接的首次拨号仍有 5 秒限制，因此首次访问可能需要重试，或先对选定节点测一次延迟。这些设置不能解决服务端的 `AUTH_FAILED` 认证拒绝。手动全量测速会同时建立很多隧道，增加流量和耗电。建议先单测 1～3 个节点，首次超时后等 10～15 秒再测一次。
 
 **部分网站能用、部分打不开时：**本地 DNS 返回错误地址，可能只影响 Google 等部分域名。导出的节点已启用 `remote-dns-resolve: true` 和 `dns: ["1.1.1.1", "8.8.8.8"]`，使代理连接通过所选 VPN 节点解析目标域名。已在安卓 Quetta 中用同一节点验证：开启节点内 DNS 后 Google 搜索恢复正常。直连流量继续使用客户端 DNS；浏览器若保留了旧地址，可重新加载页面。
 
@@ -38,7 +42,7 @@ https://webliang.github.io/vpngate-mihomo-sub/subscription.yaml
 
 1. 从官方发布页下载与你的操作系统和处理器匹配的 Clash Verge Rev 安装包。安装后打开设置，查看 **Mihomo 内核版本**。使用 **v1.19.28 或更高版本**，推荐 **v1.19.34 或更高版本**，以支持订阅中的 OpenVPN 加密和连接稳定性选项。 [官方下载](https://github.com/clash-verge-rev/clash-verge-rev/releases/latest)
 2. 打开**订阅**，粘贴地址并点击**导入**，再点选新出现的订阅卡片以启用配置。
-3. 切到**规则**模式，在**代理**页展开 **VPNGate-Test**，测延迟并选一个有响应的节点。国旗、地区名和 IP 可以帮助你区分节点。
+3. 切到**规则**模式，在**代理**页展开 **VPNGate-Test**，逐个测延迟并选一个有响应的节点。国旗、地区名和 IP 可以帮助你区分节点。
 4. 浏览器使用系统代理时，打开**系统代理**即可。对忽略系统代理设置的应用，可以按需启用 **TUN 模式**来接管流量，系统可能要求授权。
 
 ![在 Clash Verge Rev 中导入订阅并选择节点的图解](./docs/images/zh-CN-guide.png)
@@ -53,7 +57,9 @@ GitHub Actions 计划**每两小时**重新生成公开订阅。构建失败时�
 
 规则模式下，局域网地址和已收录的中国域名直连，已收录的境外域名走所选节点。其余目标按 IP 判断，中国 IP 直连，其余走节点。Clash 的五条 `RULE-SET` 各引用一个可下载的 MetaCubeX 规则集，Mihomo 每 24 小时检查一次更新。 [分流规则数据](https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo)
 
-`VPNGate-Test` 初次使用时默认选中第一个节点。手选后会一直使用该节点，直到你更换。要自动选节点，可在 `VPNGate-Test` 中选择 `VPNGate-Auto`，每 15 分钟测一次延迟，切换容差为 100 毫秒。选择 `VPNGate-Fallback` 则每 5 分钟检测一次，按列表顺序使用第一个有响应的节点。这两个组在使用时才定期检测，切换节点后出口国家或地区可能变化。
+`VPNGate-Test` 保留所有可转换的入口，同一 IP 上不同协议或端口可分别选择。前 8 个候选优先来自不同的 IPv4 网段（/24）。为减少启动时并发建立的隧道，Auto 和 Fallback 都只从这批候选中选择，最多 8 个。
+
+`VPNGate-Test` 初次使用时默认选中第一个节点。手选后会一直使用该节点，直到你更换。要自动选节点，可在 `VPNGate-Test` 中选择 `VPNGate-Auto`，每 15 分钟测一次延迟，切换容差为 100 毫秒。选择 `VPNGate-Fallback` 则每 5 分钟检测一次，按列表顺序使用第一个有响应的节点。Mihomo 启动时可能先探测一次，随后只在使用这些组时定期检测。切换节点后出口国家或地区可能变化。
 
 用遵循系统代理设置的浏览器查出口 IP 时，打开**系统代理**并使用**规则**模式。`whatismyip.com`、`whatismyipaddress.com`、`ipify.org`、`ipinfo.io` 及其子域名会走 `VPNGate-Test`，这条规则优先于国内分流规则。如果使用**全局**模式，请在单独的 `GLOBAL` 组中选中 `VPNGate-Test`，让它跟随同一节点选择。
 

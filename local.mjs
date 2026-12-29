@@ -45,4 +45,6 @@ server.on('error', error => {
 server.listen(port, '127.0.0.1', () => {
   console.log('Server browser', origin + '/');
   console.log('Mihomo subscription', origin + subscriptionPath);
+  // Start refreshing a stale disk snapshot before the client asks for its first update.
+  getSnapshot().catch(error => console.warn('Initial VPN Gate fetch failed.', error.message));
 });

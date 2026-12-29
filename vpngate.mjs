@@ -95,11 +95,15 @@ export function parseVpnGateCSV(raw) {
 export async function fetchServers() {
   const response = await fetch(feedURL, {
     headers: { Accept: 'text/plain,*/*', 'User-Agent': 'vpngate-mihomo-sub/0.1.0' },
-    signal: AbortSignal.timeout(15_000),
+    // The feed includes a full inline OpenVPN profile for each relay. A slow
+    // transfer can take over a minute even when the server responds promptly.
+    signal: AbortSignal.timeout(120_000),
   });
   if (!response.ok) {
     await response.body?.cancel();
-    throw new Error(`VPN Gate returned HTTP ${response.status}`);
+    const error = new Error(`VPN Gate returned HTTP ${response.status}`);
+    error.status = response.status;
+    throw error;
   }
   const servers = parseVpnGateCSV(await response.text());
   return { fetchedAt: new Date().toISOString(), count: servers.length, servers };

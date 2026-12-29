@@ -4,6 +4,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import test from 'node:test';
+import timers from 'node:timers/promises';
 import zlib from 'node:zlib';
 import { buildStatic } from '../scripts/build-static.mjs';
 import { copySiteAssets, siteAssets } from '../scripts/site-assets.mjs';
@@ -14,15 +15,76 @@ async function outputDirectory(t) {
   return output;
 }
 
+function ruleResponse(url, revision = 1) {
+  const header = Buffer.alloc(14);
+  header.write('MRS\x01');
+  header[4] = String(url).includes('/geoip/') ? 1 : 0;
+  header.writeBigInt64BE(BigInt(revision), 5);
+  return new Response(zlib.zstdCompressSync(header));
+}
+
+function serverResponse(profile) {
+  return new Response([
+    '#HostName,IP,Score,Ping,Speed,CountryLong,CountryShort,NumVpnSessions,Uptime,TotalUsers,TotalTraffic,LogType,Operator,Message,OpenVPN_ConfigData_Base64',
+    'example,192.0.2.25,10,20,300,Japan,JP,1,2,3,4,none,test,test,' + Buffer.from(profile).toString('base64'),
+  ].join('\n'));
+}
+
 test('a failed upstream refresh preserves the last published subscription', {
   skip: !zlib.zstdDecompressSync,
 }, async t => {
   const output = await outputDirectory(t);
   const subscription = join(output, 'subscription.yaml');
   await writeFile(subscription, 'last successful subscription');
-  t.mock.method(globalThis, 'fetch', async () => new Response('unavailable', { status: 503 }));
+  const wait = t.mock.method(timers, 'setTimeout', async () => {});
+  t.mock.method(globalThis, 'fetch', async url => String(url).includes('www.vpngate.net')
+    ? new Response('unavailable', { status: 503 }) : ruleResponse(url));
   await assert.rejects(buildStatic('https://example.com/project/', output), /503/);
+  assert.deepEqual(wait.mock.calls.map(call => call.arguments[0]), [1000, 2000]);
   assert.equal(await readFile(subscription, 'utf8'), 'last successful subscription');
+});
+
+test('only the failed rule is retried after a 503 and an interrupted response body', {
+  skip: !zlib.zstdDecompressSync,
+}, async t => {
+  const output = await outputDirectory(t);
+  const profile = await testProfile(t);
+  if (!profile) return;
+  const wait = t.mock.method(timers, 'setTimeout', async () => {});
+  let attempts = 0;
+  const requests = t.mock.method(globalThis, 'fetch', async url => {
+    if (String(url).includes('www.vpngate.net')) return serverResponse(profile);
+    if (String(url).endsWith('/geosite/cn.mrs')) {
+      attempts++;
+      if (attempts === 1) return new Response('unavailable', { status: 503 });
+      if (attempts === 2) return new Response(new ReadableStream({
+        start(controller) { controller.error(new TypeError('terminated')); },
+      }));
+    }
+    return ruleResponse(url);
+  });
+  const result = await buildStatic('https://example.com/', output);
+  assert.equal(result.rules, 5);
+  assert.equal(result.count, 1);
+  assert.equal(attempts, 3);
+  assert.equal(requests.mock.callCount(), 8);
+  assert.deepEqual(wait.mock.calls.map(call => call.arguments[0]), [1000, 2000]);
+});
+
+test('permanent rule errors and malformed MRS data are rejected immediately', {
+  skip: !zlib.zstdDecompressSync,
+}, async t => {
+  const output = await outputDirectory(t);
+  const wait = t.mock.method(timers, 'setTimeout', async () => {});
+  let badRule = new Response('not found', { status: 404 });
+  t.mock.method(globalThis, 'fetch', async url => {
+    if (String(url).includes('www.vpngate.net')) return serverResponse('client');
+    return String(url).endsWith('/geosite/cn.mrs') ? badRule : ruleResponse(url);
+  });
+  await assert.rejects(buildStatic('https://example.com/', output), /cn-domain \(HTTP 404\)/);
+  badRule = new Response(zlib.zstdCompressSync(Buffer.alloc(14)));
+  await assert.rejects(buildStatic('https://example.com/', output), /Invalid MRS/);
+  assert.equal(wait.mock.callCount(), 0);
 });
 
 test('refuses to publish other files from a previously used output directory', {
@@ -46,12 +108,8 @@ test('copies the site, translation module and all guides with the same relative 
   }
 });
 
-test('an existing subscription fetches revised rule bytes from a fresh Pages deployment', {
-  skip: !zlib.zstdDecompressSync,
-}, async t => {
+async function testProfile(t) {
   const fixture = await outputDirectory(t);
-  const first = await outputDirectory(t);
-  const second = await outputDirectory(t);
   // Generate throwaway credentials so the fixture exercises the actual converter.
   const certFile = join(fixture, 'cert.pem');
   const keyFile = join(fixture, 'key.pem');
@@ -63,22 +121,23 @@ test('an existing subscription fetches revised rule bytes from a fresh Pages dep
   assert.equal(cert.status, 0, 'OpenSSL should generate the temporary test certificate');
   const pem = (await readFile(certFile, 'utf8')).trim();
   const key = (await readFile(keyFile, 'utf8')).trim();
-  const profile = [
+  return [
     'client', 'dev tun', 'proto udp', 'remote 192.0.2.25 1194', 'cipher AES-128-CBC',
     '<ca>', pem, '</ca>', '<cert>', pem, '</cert>', '<key>', key, '</key>',
   ].join('\n');
-  const csv = [
-    '#HostName,IP,Score,Ping,Speed,CountryLong,CountryShort,NumVpnSessions,Uptime,TotalUsers,TotalTraffic,LogType,Operator,Message,OpenVPN_ConfigData_Base64',
-    'example,192.0.2.25,10,20,300,Japan,JP,1,2,3,4,none,test,test,' + Buffer.from(profile).toString('base64'),
-  ].join('\n');
+}
+
+test('an existing subscription fetches revised rule bytes from a fresh Pages deployment', {
+  skip: !zlib.zstdDecompressSync,
+}, async t => {
+  const profile = await testProfile(t);
+  if (!profile) return;
+  const first = await outputDirectory(t);
+  const second = await outputDirectory(t);
   let revision = 1;
   t.mock.method(globalThis, 'fetch', async url => {
-    if (String(url).includes('www.vpngate.net')) return new Response(csv);
-    const header = Buffer.alloc(14);
-    header.write('MRS\x01');
-    header[4] = String(url).includes('/geoip/') ? 1 : 0;
-    header.writeBigInt64BE(BigInt(revision), 5);
-    return new Response(zlib.zstdCompressSync(header));
+    if (String(url).includes('www.vpngate.net')) return serverResponse(profile);
+    return ruleResponse(url, revision);
   });
   const base = 'https://example.com/pages/';
   await buildStatic(base, first);

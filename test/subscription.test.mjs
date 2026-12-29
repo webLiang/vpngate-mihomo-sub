@@ -7,9 +7,9 @@ function block(tag, type) {
   return `<${tag}>\n-----BEGIN ${type}-----\nZHVtbXk=\n-----END ${type}-----\n</${tag}>`;
 }
 
-function row({ ip = '192.0.2.10', country = 'JP', extra = '', proto = 'tcp-client', remote = ip } = {}) {
+function row({ ip = '192.0.2.10', country = 'JP', extra = '', proto = 'tcp-client', remote = ip, port = 443 } = {}) {
   const raw = [
-    '# Café settings', 'client', 'dev tun', `proto ${proto}`, `remote ${remote} 443`,
+    '# Café settings', 'client', 'dev tun', `proto ${proto}`, `remote ${remote} ${port}`,
     'cipher AES-128-CBC', 'data-ciphers AES-128-CBC', 'auth SHA1', 'nobind', 'verb 3',
     block('ca', 'CERTIFICATE'), block('cert', 'CERTIFICATE'), block('key', 'PRIVATE KEY'), extra,
   ].join('\r\n');
@@ -50,6 +50,37 @@ test('page exports and subscription use the same nodes, labels and UDP capabilit
   assert.deepEqual(proxies, names);
   assert.match(list.yaml, /proto: "tcp"\n    udp: true/);
   assert.match(list.yaml, /proto: "udp"\n    udp: true/);
+});
+
+test('keep alternate ports and transports on the same IP, deduplicating identical endpoints', () => {
+  const rows = [row(), row({ port: 1534 }), row({ proto: 'udp' }), row({ proto: 'tcp', country: 'KR' })];
+  const list = buildProxyList(rows);
+  assert.equal(list.count, 3);
+  assert.equal(list.warnings.length, 1);
+  assert.match(list.warnings[0], /Duplicate endpoint/);
+  const { yaml } = buildSubscription(rows);
+  assert.ok(yaml.includes(list.yaml));
+  const base = '🇯🇵 Japan · 192.0.2.10';
+  const expected = [base, base + ' · TCP 1534', base + ' · UDP 443'];
+  const groups = proxyGroups(yaml);
+  assert.deepEqual(groups['VPNGate-Test'].members.slice(0, 3), expected);
+  assert.deepEqual(groups['VPNGate-Fallback'].members, expected);
+  assert.deepEqual(groups['VPNGate-Auto'].members, expected);
+});
+
+test('bound startup checks and prioritize different /24s without hiding manual choices', () => {
+  const ips = [...Array.from({ length: 12 }, (_, i) => '192.0.2.' + (i + 1)),
+    ...Array.from({ length: 9 }, (_, i) => '198.51.' + i + '.1')];
+  const names = ips.map(ip => '🇯🇵 Japan · ' + ip);
+  const groups = proxyGroups(buildSubscription(ips.map(ip => row({ ip }))).yaml);
+  const automatic = [names[0], ...names.slice(12, 19)];
+  assert.deepEqual(groups['VPNGate-Auto'].members, automatic);
+  assert.deepEqual(groups['VPNGate-Fallback'].members, automatic);
+  assert.deepEqual(groups['VPNGate-Test'].members, [
+    ...automatic, ...names.slice(1, 12), ...names.slice(19), 'VPNGate-Auto', 'VPNGate-Fallback',
+  ]);
+  const sameNetwork = proxyGroups(buildSubscription(ips.slice(0, 12).map(ip => row({ ip }))).yaml);
+  assert.deepEqual(sameNetwork['VPNGate-Auto'].members, names.slice(0, 8));
 });
 
 test('TCP and UDP exports preserve credentials while enabling keepalive and DNS inside the tunnel', () => {

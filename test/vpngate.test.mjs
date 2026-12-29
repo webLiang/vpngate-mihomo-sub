@@ -26,6 +26,17 @@ test('recover unquoted commas in Message and skip incomplete records', () => {
   assert.equal(servers[0].configDataBase64, config);
 });
 
+test('a listed server without an OpenVPN profile cannot become a relay', () => {
+  const disabled = prefix.replace('192.0.2.10', '192.0.2.11');
+  const input = csv(
+    `${disabled}Test,No OpenVPN,`,
+    `${disabled}Test,No OpenVPN,-`,
+    `${prefix}Test,OpenVPN,${config}`,
+  );
+  assert.deepEqual(parseVpnGateCSV(input).map(server => server.ip), ['192.0.2.10']);
+  assert.throws(() => parseVpnGateCSV(csv(`${disabled}Test,No OpenVPN,`)), /no valid servers/);
+});
+
 test('reject unexpected upstream responses instead of caching an empty feed', () => {
   assert.throws(() => parseVpnGateCSV('<html>Unavailable</html>'), /header/);
   assert.throws(() => parseVpnGateCSV('#HostName,IP'), /missing expected/);
@@ -34,12 +45,14 @@ test('reject unexpected upstream responses instead of caching an empty feed', ()
 });
 
 test('fetchServers returns a dated snapshot on success', async t => {
+  const timeout = t.mock.method(AbortSignal, 'timeout');
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     assert.equal(url, 'https://www.vpngate.net/api/iphone/');
     assert.ok(options.signal instanceof AbortSignal);
     return new Response(csv(`${prefix}Example,Message,${config}`));
   });
   const snapshot = await fetchServers();
+  assert.equal(timeout.mock.calls[0].arguments[0], 120_000);
   assert.equal(snapshot.count, 1);
   assert.equal(snapshot.servers[0].countryShort, 'JP');
   assert.equal(snapshot.fetchedAt, new Date(snapshot.fetchedAt).toISOString());
@@ -47,5 +60,5 @@ test('fetchServers returns a dated snapshot on success', async t => {
 
 test('fetchServers reports a non-200 upstream status', async t => {
   t.mock.method(globalThis, 'fetch', async () => new Response('Unavailable', { status: 503 }));
-  await assert.rejects(fetchServers(), /503/);
+  await assert.rejects(fetchServers(), { status: 503, message: /503/ });
 });

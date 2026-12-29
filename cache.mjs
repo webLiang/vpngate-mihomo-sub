@@ -40,7 +40,18 @@ export async function openCache(file, load = fetchServers) {
       console.warn('Refresh failed. Using the previous server list.', error.message);
       return current;
     }).finally(() => { pending = undefined; });
-    // Give subscription clients the previous snapshot while a stale feed refreshes.
-    return current && !force ? current : pending;
+    if (!current || force) return pending;
+
+    // A client may only request one update every few hours. Use the new feed
+    // if it's ready soon, but let slow downloads finish in the background.
+    let timer;
+    const fallback = new Promise(resolve => {
+      timer = setTimeout(() => resolve(current), 5_000);
+    });
+    try {
+      return await Promise.race([pending, fallback]);
+    } finally {
+      clearTimeout(timer);
+    }
   };
 }

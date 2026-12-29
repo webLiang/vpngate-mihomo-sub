@@ -1,5 +1,6 @@
 import { lstat, mkdir, mkdtemp, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
+import timers from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import zlib from 'node:zlib';
 import { makeSnapshot } from '../api.mjs';
@@ -24,12 +25,38 @@ function publicDirectory(value) {
   return base;
 }
 
+function isTransient(error) {
+  if (error.status) return [408, 429, 500, 502, 503, 504].includes(error.status);
+  if (error.name === 'TimeoutError' || error.name === 'AbortError') return true;
+  const code = error.cause?.code ?? error.code;
+  if (code) return [
+    'ECONNRESET', 'ETIMEDOUT', 'EAI_AGAIN', 'EPIPE', 'UND_ERR_SOCKET',
+    'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT',
+  ].includes(code);
+  // Node fetch may also surface a connection or body failure without a cause.
+  return error instanceof TypeError && ['fetch failed', 'terminated'].includes(error.message);
+}
+
+// A single failed download otherwise leaves the entire Pages snapshot stale.
+async function retryDownload(download) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await download();
+    } catch (error) {
+      if (!isTransient(error) || attempt >= 2) throw error;
+      await timers.setTimeout(1000 * 2 ** attempt);
+    }
+  }
+}
+
 async function downloadRule([name, source, behavior]) {
   const url = new URL(source + '.mrs', officialRules);
   const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
   if (!response.ok) {
     await response.body?.cancel();
-    throw new Error(`Download failed for ${name} (HTTP ${response.status})`);
+    const error = new Error(`Download failed for ${name} (HTTP ${response.status})`);
+    error.status = response.status;
+    throw error;
   }
   const bytes = Buffer.from(await response.arrayBuffer());
   let decoded;
@@ -71,7 +98,10 @@ export async function buildStatic(baseURL, directory = 'dist') {
   const output = resolve(directory);
   await checkOutput(output);
 
-  const [feed, rules] = await Promise.all([fetchServers(), Promise.all(ruleSources.map(downloadRule))]);
+  const [feed, rules] = await Promise.all([
+    retryDownload(fetchServers),
+    Promise.all(ruleSources.map(rule => retryDownload(() => downloadRule(rule)))),
+  ]);
   const rulesBaseURL = new URL('rules/', base);
   const { data, subscription } = makeSnapshot(feed, { rulesBaseURL });
   if (!subscription?.count) throw new Error('The feed contained no convertible servers');
